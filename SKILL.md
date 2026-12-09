@@ -150,6 +150,11 @@ Read the table, not the JSON. If the ordering looks wrong, the usual cause is
 wrong facet terms in `plan.json` - fix the plan and re-run, do not hand-edit the
 ranking.
 
+The ranker **refuses to run** when the plan overlaps less than 15% of the corpus
+vocabulary: a ranking built on a disjoint plan looks like a ranking and means
+nothing. Fix the wording; `--force` exists only for the rare case where the low
+overlap is real.
+
 ### P4 - emit
 
 ```bash

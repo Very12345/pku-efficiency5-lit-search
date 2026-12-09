@@ -206,6 +206,8 @@ def main() -> None:
     ap.add_argument("--table", action="store_true", help="print a compact agent-readable table")
     ap.add_argument("--plan", default=None,
                     help="facet plan from build_queries.py (default <work>/plan.json when present)")
+    ap.add_argument("--force", action="store_true",
+                    help="rank even when the plan barely overlaps the corpus (do not use casually)")
     ap.add_argument("--supplement-threshold", type=float, default=0.34,
                     help="facet coverage below this in the top-N triggers one supplementary pass")
     args = ap.parse_args()
@@ -248,7 +250,22 @@ def main() -> None:
         C.emit({"ok": True, "ranked": 0, "facets": len(facets), "note": "no records harvested"})
         return
 
+    # ---- refuse to rank against a plan that cannot possibly match ----
+    corpus_terms = set()
+    for rec in records:
+        corpus_terms |= C.content_terms(" ".join(filter(None, [
+            rec.get("title", ""), " ".join(rec.get("keywords") or []),
+            (rec.get("abstract") or "")[:2000]])))
     all_terms = set().union(*[set(f["terms"]) for f in facets]) if facets else set()
+    if corpus_terms and all_terms:
+        overlap = len({t.lower() for t in all_terms} & corpus_terms) / max(len(all_terms), 1)
+        if overlap < 0.15 and not args.force:
+            C.eprint(f"FAIL plan overlaps only {overlap:.0%} of the corpus vocabulary; ranking would be meaningless")
+            C.eprint("  next: rewrite the facet terms in the language the records use (edit plan.json),")
+            C.eprint("        or pass --force if you are certain the low overlap is real")
+            sys.exit(C.EXIT_NODATA)
+        if overlap < 0.34:
+            C.eprint(f"  note: plan overlaps {overlap:.0%} of the corpus vocabulary - check the wording")
     max_cites = max([r.get("citations") or 0 for r in records] + [1])
     idf = idf_table(records, all_terms)
     question_terms = C.content_terms(question)
