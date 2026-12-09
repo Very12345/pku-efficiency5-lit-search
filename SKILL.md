@@ -48,9 +48,11 @@ and grading the borderline papers.
 | `/app/work` | scratch; intermediate evidence you may keep |
 | `/app/output/result.json` | the deliverable |
 
-Run everything from the skill root. On the official layout the defaults already
-point at `/input`, `/app/work` and `/app/output`, so the commands below need no
-arguments.
+Run everything from the skill root. The evaluator installs this skill at
+`/skills/weekly-skill`; if `scripts/probe.py` is not found, that is where you
+are and `cd /skills/weekly-skill` first. On the official layout the defaults
+already point at `/input`, `/app/work` and `/app/output`, so the commands below
+need no arguments.
 
 Two environment checks before you start, once:
 
@@ -68,6 +70,11 @@ reason to do the phase by hand.
 
 Run these in order. Each step prints one `OK`/`WARN`/`FAIL` line to stderr and a
 small JSON summary to stdout - read that line, not the whole file.
+
+**Shortcut:** `python3 scripts/run_all.py` runs P0-P2 in one call and stops at the
+plan; after you edit `plan.json`, `python3 scripts/run_all.py --finish` runs P3-P4.
+Both invoke the same phase scripts, so the per-phase commands below still work and
+are what you use when a stage misbehaves.
 
 ### P0 - probe
 
