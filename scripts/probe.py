@@ -157,7 +157,11 @@ def contract_shape(contract):
             fields = [k for k in contract.keys() if isinstance(k, str)]
     elif isinstance(contract, str):
         kind = "text"
-        fields = re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", contract)[:60]
+        # a prose contract: only snake_case or camelCase tokens are field names,
+        # otherwise ordinary English words would be mistaken for keys
+        snake = re.findall(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+", contract)
+        camel = re.findall(r"[a-z]+[A-Z][A-Za-z0-9]*", contract)
+        fields = list(dict.fromkeys(snake + camel))[:60]
     return {"present": True, "kind": kind, "fields": fields, "raw": contract}
 
 

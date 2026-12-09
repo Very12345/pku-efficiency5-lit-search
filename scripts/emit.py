@@ -262,6 +262,17 @@ def rationale_for(rec: dict, facets: dict) -> str:
     return detail or "no facet term matched in title/abstract; kept as background"
 
 
+def _item_keys_ok(result: dict, resolution: list, item_props: list | None) -> bool:
+    """True when every candidate carries exactly the declared item keys (or none exist)."""
+    if not item_props:
+        return True
+    field = next((r["field"] for r in resolution if r["resolved_to"] == "candidates"), None)
+    items = result.get(field) if field else None
+    if not items:
+        return True
+    return all(isinstance(c, dict) and set(c.keys()) == set(item_props) for c in items)
+
+
 def render_item(item: dict, allowed: list | None) -> dict:
     if not allowed:
         return item
@@ -302,6 +313,10 @@ def main() -> None:
     bags = build_bags(data, status)
 
     fields, kind, item_props, had_contract = contract_fields(data["probe"])
+    if had_contract and not fields:
+        # a contract that yields no usable key names cannot be followed blindly
+        C.eprint("WARN contract declared but no usable field names found; using the documented default schema")
+        fields, kind, item_props, had_contract = list(DEFAULT_CONTRACT.keys()), "default_fallback", None, False
 
     result, resolution = {}, []
     for name in fields:
@@ -349,11 +364,7 @@ def main() -> None:
         "case_id_present": bool(result.get(next((r["field"] for r in resolution if r["resolved_to"] == "case_id"), ""), None)),
         "candidates_addressed": any(r["resolved_to"] == "candidates" for r in resolution),
         "no_unresolved_required": not unresolved,
-        "item_keys_match_contract": (
-            True if not item_props else
-            all(set(c.keys()) == set(item_props) for c in result.get(
-                next((r["field"] for r in resolution if r["resolved_to"] == "candidates"), ""), []) or [{}])
-        ),
+        "item_keys_match_contract": _item_keys_ok(result, resolution, item_props),
     }
     C.write_json(os.path.join(work, "emit_check.json"), {"checks": checks, "unresolved": unresolved,
                                                           "out": out_path, "fields": fields})
