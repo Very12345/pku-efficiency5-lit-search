@@ -40,6 +40,23 @@
     }
   ],
   "coverage": {
+    "facets_used": [
+      {
+        "id": "f1",
+        "role": "object",
+        "label": "knowledge graph links"
+      },
+      {
+        "id": "f2",
+        "role": "method",
+        "label": "machine learning model"
+      },
+      {
+        "id": "f3",
+        "role": "condition",
+        "label": "direction of the relation"
+      }
+    ],
     "records_harvested": 3,
     "records_ranked": 3,
     "candidates_returned": 3,
@@ -149,5 +166,51 @@
       "background": "weak overlap, retained for context"
     }
   },
-  "query_plan": []
+  "query_plan": [
+    {
+      "id": "q1",
+      "facet": "f1",
+      "text": "knowledge graph link prediction link links",
+      "terms": [
+        "knowledge graph",
+        "link prediction",
+        "link",
+        "links",
+        "relational",
+        "relation",
+        "relations"
+      ],
+      "target": "local-corpus",
+      "executed": true
+    },
+    {
+      "id": "q2",
+      "facet": "f2",
+      "text": "machine learning deep learning model models",
+      "terms": [
+        "machine learning",
+        "deep learning",
+        "model",
+        "models",
+        "relational learning",
+        "embedding"
+      ],
+      "target": "local-corpus",
+      "executed": true
+    },
+    {
+      "id": "q3",
+      "facet": "f3",
+      "text": "direction direction-aware directed asymmetric",
+      "terms": [
+        "direction",
+        "direction-aware",
+        "directed",
+        "asymmetric",
+        "semantic relation"
+      ],
+      "target": "local-corpus",
+      "executed": true
+    }
+  ]
 }

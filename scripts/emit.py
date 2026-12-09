@@ -171,12 +171,18 @@ def build_bags(data: dict, status: str) -> dict:
         })
 
     queries = []
-    plan_path = os.path.join(data["probe"].get("work_dir", ""), "queries.json")
-    if os.path.isfile(plan_path):
-        plan = C.read_json(plan_path)
-        queries = plan.get("queries", []) if isinstance(plan, dict) else []
+    work_dir = data["probe"].get("work_dir", "")
+    for name in ("plan.json", "queries.json"):
+        plan_path = os.path.join(work_dir, name)
+        if os.path.isfile(plan_path):
+            plan = C.read_json(plan_path)
+            if isinstance(plan, dict) and plan.get("queries"):
+                queries = plan["queries"]
+                break
 
     coverage = {
+        "facets_used": [{"id": f.get("id"), "role": f.get("role"), "label": (f.get("label") or "")[:80]}
+                        for f in facets.get("facets", [])],
         "records_harvested": len(data["records"]),
         "records_ranked": len(ranked),
         "candidates_returned": len(candidates),
