@@ -172,7 +172,12 @@ def completeness(rec: dict) -> int:
 
 def merge_group(group: list) -> dict:
     """Merge duplicates, preferring the most complete record, keeping conflicts."""
-    group = sorted(group, key=lambda r: (completeness(r), r.get("provenance", {}).get("confidence") == "low"))
+    # most complete first; on a tie prefer a record that is not low-confidence
+    group = sorted(
+        group,
+        key=lambda r: (completeness(r), 0 if r.get("provenance", {}).get("confidence") == "low" else 1),
+        reverse=True,
+    )
     best = dict(group[0])
     provenance = []
     conflicts = []

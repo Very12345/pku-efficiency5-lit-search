@@ -60,7 +60,7 @@ ITEM_FIELD_HINTS = {
     "title": ("title", "name", "heading"),
     "authors": ("authors", "author", "creators", "byline"),
     "year": ("year", "date", "publication_year", "pub_year"),
-    "venue": ("venue", "journal", "container", "source", "publication", "booktitle"),
+    "venue": ("venue", "journal", "container_title", "container", "publication", "booktitle"),
     "abstract": ("abstract", "summary", "description"),
     "score": ("score", "relevance_score", "confidence", "similarity"),
     "tier": ("tier", "relevance", "level", "category", "class"),
@@ -86,14 +86,17 @@ def canonical_field(name: str) -> str | None:
 
 
 def canonical_item_field(name: str) -> str | None:
+    """Exact hint match wins over substring; the longest matching hint wins next."""
     low = re.sub(r"[^a-z0-9]+", "_", str(name).lower()).strip("_")
     for bag, hints in ITEM_FIELD_HINTS.items():
+        if low in hints:
+            return bag
+    best, best_len = None, 0
+    for bag, hints in ITEM_FIELD_HINTS.items():
         for hint in hints:
-            if low == hint:
-                return bag
-            if len(hint) >= 3 and hint in low:
-                return bag
-    return None
+            if len(hint) >= 3 and hint in low and len(hint) > best_len:
+                best, best_len = bag, len(hint)
+    return best
 
 
 def contract_fields(probe: dict) -> tuple:

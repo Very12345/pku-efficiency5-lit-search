@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import csv
 import datetime as _dt
+import html
 import hashlib
 import io
 import json
@@ -280,8 +281,10 @@ YEAR_KEYS = ("year", "issued", "published", "publication_year", "pub_year", "pub
              "publicationyear", "yearOfPublication", "date", "published-print",
              "published-online", "created")
 AUTH_KEYS = ("author", "authors", "authorString", "creator", "creators", "contributors")
+# NOTE: "source" is not here on purpose - Crossref puts its own metadata source
+# ("Crossref") in that field, and publishers put the deposition channel there.
 VENUE_KEYS = ("container-title", "journal", "venue", "journal_title", "journalTitle",
-              "container_title", "journal_name", "source", "booktitle", "periodical")
+              "container_title", "journal_name", "booktitle", "periodical")
 ABS_KEYS = ("abstract", "description", "summary", "abstractText")
 KW_KEYS = ("keyword", "keywords", "subject", "subjects", "concepts")
 
@@ -336,6 +339,11 @@ def to_record(obj: dict, provenance: dict) -> dict | None:
         venue = norm_text(venue_raw.get("title") or venue_raw.get("name") or "")
     else:
         venue = norm_text(venue_raw or "")
+    if not venue:
+        # preprints carry their server in institution[] rather than a container title
+        inst = obj.get("institution")
+        if isinstance(inst, list) and inst and isinstance(inst[0], dict):
+            venue = norm_text(inst[0].get("name") or "")
     if not venue:
         # Europe PMC keeps the journal one level down
         info = obj.get("journalInfo") or {}
