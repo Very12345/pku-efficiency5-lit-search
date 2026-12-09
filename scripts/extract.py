@@ -154,6 +154,12 @@ def load_file(input_dir: str, rel: str) -> tuple:
     if ext in (".xml",):
         return C.iter_records_in_xml(raw, prov), None
 
+    if ext in (".ris", ".enw", ".nbib"):
+        return C.iter_records_in_ris(raw, prov), None
+
+    if ext in (".bib", ".bibtex"):
+        return C.iter_records_in_bibtex(raw, prov), None
+
     if ext in (".md", ".txt", ".yaml", ".yml"):
         return [], None  # prose/yaml: evidence only, no records expected
     return [], "unsupported text type (kept as evidence only)"

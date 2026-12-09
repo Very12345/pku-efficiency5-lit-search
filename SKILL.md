@@ -86,7 +86,9 @@ why; do not invent material.
 python3 scripts/extract.py
 ```
 
-Pulls bibliographic records out of every readable file, merges duplicates and
+Pulls bibliographic records out of every readable file (Crossref/Europe PMC/OpenAlex
+JSON, JSONL, CSV/TSV, XML, RIS/EndNote, BibTeX, and PDF text when an extractor exists),
+merges duplicates and
 keeps field conflicts instead of overwriting them. Prints record counts,
 duplicate groups and unreadable files.
 

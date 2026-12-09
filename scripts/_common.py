@@ -28,7 +28,8 @@ EXIT_NODATA = 3
 EXIT_OFFLINE = 4
 
 SKILL_VERSION = "1.0.0"
-TEXT_EXT = {".json", ".jsonl", ".ndjson", ".csv", ".tsv", ".xml", ".txt", ".md", ".yaml", ".yml"}
+TEXT_EXT = {".json", ".jsonl", ".ndjson", ".csv", ".tsv", ".xml", ".txt", ".md",
+            ".yaml", ".yml", ".ris", ".enw", ".nbib", ".bib", ".bibtex"}
 MAX_READ_BYTES = 8 * 1024 * 1024
 
 
@@ -506,3 +507,80 @@ def similarity(a: str, b: str) -> float:
     if not ta or not tb:
         return 0.0
     return jaccard(set(ta), set(tb))
+
+
+# --------------------------------------------------------------------------
+# RIS / EndNote / BibTeX exports
+# --------------------------------------------------------------------------
+
+_RIS_TAGS = {
+    "TI": "title", "T1": "title", "CT": "title", "BT": "title",
+    "AU": "author", "A1": "author", "A2": "author",
+    "PY": "year", "Y1": "year", "DA": "year",
+    "JO": "venue", "JF": "venue", "T2": "venue", "JA": "venue", "J2": "venue",
+    "DO": "doi", "AB": "abstract", "N2": "abstract",
+    "KW": "keywords", "UR": "url", "M3": "type", "TY": "type",
+}
+
+_RIS_LINE = re.compile(r"^([A-Z][A-Z0-9])\s{1,2}-\s?(.*)$")
+
+
+def iter_records_in_ris(text: str, provenance: dict) -> list:
+    """RIS / EndNote tagged format: 'TY  - JOUR' ... 'ER  - '."""
+    out, current, last_tag = [], {}, None
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        if not line:
+            continue
+        match = _RIS_LINE.match(line)
+        if match:
+            last_tag, value = match.group(1), match.group(2).strip()
+            if last_tag == "TY":
+                current = {}
+            elif last_tag == "ER":
+                rec = to_record(current, dict(provenance, locator="ris[%d]" % len(out)))
+                if rec:
+                    out.append(rec)
+                current = {}
+            elif last_tag in _RIS_TAGS and value:
+                key = _RIS_TAGS[last_tag]
+                if key in ("keywords", "author"):
+                    current.setdefault(key, []).append(value)
+                elif key not in current:
+                    current[key] = value
+        elif last_tag:
+            key = _RIS_TAGS.get(last_tag)
+            if key and key not in ("author", "keywords"):
+                current[key] = (str(current.get(key, "")) + " " + line.strip()).strip()
+    if current:
+        rec = to_record(current, dict(provenance, locator="ris[%d]" % len(out)))
+        if rec:
+            out.append(rec)
+    return out
+
+
+_BIB_ENTRY = re.compile(r"@(\w+)\s*\{\s*([^,]*),([\s\S]*?)\n\s*\}", re.S)
+_BIB_FIELD = re.compile(r"(\w+)\s*=\s*\{((?:[^{}]|\{[^{}]*\})*)\}", re.S)
+
+
+def iter_records_in_bibtex(text: str, provenance: dict) -> list:
+    """BibTeX: @article{key, field = {value}, ...}."""
+    out = []
+    for index, entry in enumerate(_BIB_ENTRY.finditer(text)):
+        fields = {}
+        for field in _BIB_FIELD.finditer(entry.group(3)):
+            fields[field.group(1).lower()] = re.sub(r"[{}]", "", field.group(2)).strip()
+        record = {
+            "title": fields.get("title"),
+            "doi": fields.get("doi"),
+            "year": fields.get("year") or fields.get("date"),
+            "venue": fields.get("journal") or fields.get("booktitle") or fields.get("publisher"),
+            "author": [a.strip() for a in re.split(r"\band\b", fields.get("author") or "") if a.strip()],
+            "abstract": fields.get("abstract"),
+            "keywords": [k.strip() for k in re.split(r"[,;]", fields.get("keywords") or "") if k.strip()],
+            "type": entry.group(1),
+        }
+        rec = to_record(record, dict(provenance, locator="bibtex[%d]" % index))
+        if rec:
+            out.append(rec)
+    return out
