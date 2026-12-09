@@ -89,7 +89,7 @@ python3 scripts/probe.py --input examples/example-01/input --work /tmp/ex
 契约没声明、或无法映射的，写 `null` 并在 `work/contract_resolution.json` 说明。
 
 所有不能进 `result.json` 的证据写到同级独立文件：
-`candidates_full.jsonl`（完整候选与前因后果）、`evidence.json`（覆盖度、遗漏、
+`candidates_full.json`（完整候选与前因后果）、`evidence.json`（覆盖度、遗漏、
 不确定性、排序公式、查询计划）。
 
 ---
@@ -108,7 +108,7 @@ python3 scripts/probe.py --input examples/example-01/input --work /tmp/ex
 | 路径 | 内容 |
 |---|---|
 | `/app/output/result.json` | 严格符合契约的结果 |
-| `/app/output/candidates_full.jsonl` | 候选全字段（含摘要、分面覆盖） |
+| `/app/output/candidates_full.json` | 候选全字段（含摘要、分面覆盖） |
 | `/app/output/evidence.json` | 契约解析、覆盖度、遗漏、不确定性、排序依据、查询计划 |
 | `/app/work/*` | 中间证据：probe、records、plan、ranked、coverage、emit_check |
 

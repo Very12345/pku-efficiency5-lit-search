@@ -363,7 +363,8 @@ def main() -> None:
 
     # ---- evidence that is not an allowed result key lives in its own files ----
     out_dir = os.path.dirname(out_path)
-    C.write_jsonl(os.path.join(out_dir, "candidates_full.jsonl"), bags["candidates_all"])
+    # .json array rather than .jsonl: the platform only accepts .md/.json/.py/.txt resources
+    C.write_json(os.path.join(out_dir, "candidates_full.json"), bags["candidates_all"])
     C.write_json(os.path.join(out_dir, "evidence.json"), {
         "case_id": bags["case_id"], "status": status,
         "contract": {"present": had_contract, "kind": kind, "fields": fields},
@@ -397,7 +398,7 @@ def main() -> None:
         C.eprint(f"  note: contract fields without a canonical value: {', '.join(unresolved)}")
     C.emit({"ok": True, "out": out_path, "keys": list(result.keys()),
             "checks": checks, "unresolved": unresolved,
-            "evidence_files": ["candidates_full.jsonl", "evidence.json"]})
+            "evidence_files": ["candidates_full.json", "evidence.json"]})
 
     if args.check and not all(checks.values()):
         C.eprint("CHECK FAILED: see emit_check.json")

@@ -45,7 +45,7 @@ can see the schema was inferred rather than given.
 
 | File | Holds |
 |---|---|
-| `candidates_full.jsonl` | every candidate field, including abstract and per-facet coverages |
+| `candidates_full.json` | every candidate field, including abstract and per-facet coverages |
 | `evidence.json` | contract resolution, coverage, omissions, uncertainty, ranking formula, query plan |
 | `work/records.jsonl` | harvested records after merge, with conflicts |
 | `work/coverage_extract.json` | per-file record counts and unreadable reasons |

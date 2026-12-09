@@ -153,10 +153,10 @@ with no matching value is written as `null` and listed in
 
 When the case declares `top_k`, that many rows are returned in rank order, even
 if the tail is background. When it declares no `top_k`, background rows are left
-out of the answer list (they stay in `candidates_full.jsonl`) and at most 20 rows
+out of the answer list (they stay in `candidates_full.json`) and at most 20 rows
 are returned. Pass `--include-background` to override the second behaviour.
 
-Also written next to the result: `candidates_full.jsonl` and `evidence.json`
+Also written next to the result: `candidates_full.json` and `evidence.json`
 (coverage, omissions, uncertainty, ranking basis, query plan).
 
 ### P5 - say what you did

@@ -61,5 +61,5 @@ without comment; this skill keeps it and labels why it does not belong.
 ```
 
 If the case had declared **no** `top_k`, the same run would return rows 1-2 in
-`result.json` and leave row 3 in `candidates_full.jsonl`. That difference is the
+`result.json` and leave row 3 in `candidates_full.json`. That difference is the
 one behaviour to remember from this example.
