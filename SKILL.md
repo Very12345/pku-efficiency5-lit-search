@@ -169,10 +169,10 @@ table.
 |---|---|
 | Question in one language, sources in another | Rewrite facet terms in the sources' language (P2). This is the main source of recall |
 | Two papers with near-identical titles | Check DOI and venue. Same title, different DOI and different method = **different papers**; never merge them by title |
-| No DOI but a complete publisher-side record | Keep it. It is `medium` confidence, not junk; say so in `why_relevant` |
-| Same work as preprint and journal version | Keep both records but merge the identity; surface the year/venue conflict in the evidence file |
+| No DOI but a complete publisher-side record | Keep it. It is sourced, not junk; its lower metadata score is the cost of the missing DOI |
+| Same work as preprint and journal version | Merged into one record; the year/venue disagreement stays visible in the evidence file |
 | Paper matches the topic but not the method | Leave it `background`. Topical similarity is not relevance |
-| Facet coverage thin for one facet | Say which facet and what it implies for coverage; do not drop the facade to look complete |
+| Facet coverage thin for one facet | Say which facet and what it implies for coverage; do not drop the facet to look complete |
 | Contract field you cannot resolve | Leave `null`, record it, report it |
 
 ## When to delegate to subagents
