@@ -145,6 +145,7 @@ python3 scripts/probe.py --input examples/example-01/input --work /tmp/ex
 ## 7. 自查方法
 
 ```bash
+python3 scripts/verify.py --result <out> --input /input     # 逐条回查：文献是否真的在材料里
 python3 scripts/emit.py --work <work> --out <out> --check    # 退出码 5 表示有检查未过
 cat <work>/emit_check.json                                   # 逐项结果
 cat <work>/coverage_extract.json                             # 每个文件的解析情况
@@ -154,6 +155,7 @@ cat <work>/coverage_extract.json                             # 每个文件的�
 
 - [ ] `result.json` 的键集合与契约完全一致（`keys_match_contract`）
 - [ ] 逐条字段集合与契约一致（`item_keys_match_contract`）
+- [ ] `verify.py` 退出码为 0（每条候选的 DOI/标题都能在输入文件里找到，且文件哈希未变）
 - [ ] 每条候选都能凭 `evidence` 的文件名 + locator 回到原文
 - [ ] `status: partial` 时 `known_gaps` 非空
 - [ ] 没有 DOI/年份/期刊是凭印象补的

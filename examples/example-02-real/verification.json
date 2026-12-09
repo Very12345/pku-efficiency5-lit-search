@@ -1,0 +1,53 @@
+{
+  "result": "D:\\Work\\玻尔Playground\\efficiency-5\\submission-03\\examples\\example-02-real\\result.json",
+  "input": "D:\\Work\\玻尔Playground\\efficiency-5\\submission-03\\examples\\example-02-real\\input",
+  "files_scanned": {
+    "case.json": 0,
+    "crossref_response.json": 5
+  },
+  "candidates": 5,
+  "verified": 5,
+  "failed": 0,
+  "checks": [
+    {
+      "title": "Structure-guided engineering of adenine base editor with minimized RNA off-targe",
+      "doi": "10.1038/s41467-021-22519-z",
+      "traced": true,
+      "matched_by": "doi",
+      "provenance_ok": true,
+      "notes": []
+    },
+    {
+      "title": "CRISPR adenine and cytosine base editors with reduced RNA off-target activities",
+      "doi": "10.1101/631721",
+      "traced": true,
+      "matched_by": "doi",
+      "provenance_ok": true,
+      "notes": []
+    },
+    {
+      "title": "Upgraded adenine base editor (uABE) with minimized RNA off-targeting activity",
+      "doi": "10.21203/rs.3.rs-73017/v1",
+      "traced": true,
+      "matched_by": "doi",
+      "provenance_ok": true,
+      "notes": []
+    },
+    {
+      "title": "Cytosine base editor 4 but not adenine base editor generates off-target mutation",
+      "doi": "10.1038/s42003-019-0745-3",
+      "traced": true,
+      "matched_by": "doi",
+      "provenance_ok": true,
+      "notes": []
+    },
+    {
+      "title": "Engineering an adenine base editor in human embryonic stem cells with minimal DN",
+      "doi": "10.1016/j.omtn.2022.07.026",
+      "traced": true,
+      "matched_by": "doi",
+      "provenance_ok": true,
+      "notes": []
+    }
+  ]
+}

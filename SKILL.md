@@ -166,6 +166,17 @@ are returned. Pass `--include-background` to override the second behaviour.
 Also written next to the result: `candidates_full.json` and `evidence.json`
 (coverage, omissions, uncertainty, ranking basis, query plan).
 
+Then prove it traces back:
+
+```bash
+python3 scripts/verify.py
+```
+
+Re-reads `/input` from scratch and checks that every returned DOI or title
+really exists there, and that every reported file hash still matches. Exit `5`
+means a candidate does not trace back - fix or drop it before submitting. This
+is the check a reviewer will run, so run it first.
+
 ### P5 - say what you did
 
 One short paragraph: candidates returned, tiers, which facets stayed thin, which
@@ -211,7 +222,7 @@ the pipeline does not depend on them.
 ## Exit codes
 
 `0` ok · `2` bad arguments · `3` upstream artefact missing (run the previous
-phase) · `4` nothing readable · `5` contract check failed.
+phase) · `4` nothing readable · `5` contract check or traceability check failed.
 
 ## Worked examples
 
