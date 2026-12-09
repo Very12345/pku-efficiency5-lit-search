@@ -59,7 +59,7 @@
     ],
     "records_harvested": 3,
     "records_ranked": 3,
-    "candidates_returned": 3,
+    "candidates_returned": 2,
     "files_seen": 2,
     "unreadable_files": [],
     "sources": [
@@ -107,10 +107,6 @@
     {
       "aspect": "question_interpretation",
       "statement": "the research question was read from the case file without clarification"
-    },
-    {
-      "aspect": "relevance_grading",
-      "statement": "facet coverage is a lexical proxy for relevance; borderline papers are graded as background rather than dropped"
     }
   ],
   "ranking_basis": {

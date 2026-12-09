@@ -51,6 +51,9 @@ FIELD_HINTS = {
     "ranking_basis": ("ranking", "ranking_basis", "sort", "ordering", "method"),
 }
 
+DEFAULT_TOP_K = 20
+MAX_EVIDENCE_ROWS = 200
+
 ITEM_FIELD_HINTS = {
     "rank": ("rank", "position", "order", "index", "no"),
     "doi": ("doi",),
@@ -145,13 +148,15 @@ def load_upstream(work: str) -> dict:
 
 def build_bags(data: dict, status: str) -> dict:
     probe, ranked, facets = data["probe"], data["ranked"], data["facets"]
-    top_k = (probe.get("constraints") or {}).get("top_k") or len(ranked)
-    selected = ranked[:top_k] if top_k else ranked
+    top_k = (probe.get("constraints") or {}).get("top_k") or DEFAULT_TOP_K
+    # background rows are context, not answers: they stay in the evidence files
+    on_topic = [r for r in ranked if r.get("tier") != "background"]
+    pool = on_topic or ranked
+    selected = pool[:top_k] if top_k else pool
 
-    candidates = []
-    for i, rec in enumerate(selected, 1):
+    def make_candidate(i: int, rec: dict) -> dict:
         prov = rec.get("provenance") or []
-        candidates.append({
+        return {
             "rank": i,
             "doi": rec.get("doi") or "",
             "title": rec.get("title") or "",
@@ -168,7 +173,10 @@ def build_bags(data: dict, status: str) -> dict:
             "facets": {k: v.get("coverage") for k, v in (rec.get("facets") or {}).items()},
             "evidence": [{"file": p.get("file"), "locator": p.get("locator"), "sha256": p.get("sha256")}
                          for p in prov if isinstance(p, dict)][:6],
-        })
+        }
+
+    candidates = [make_candidate(i, rec) for i, rec in enumerate(selected, 1)]
+    candidates_all = [make_candidate(i, rec) for i, rec in enumerate(ranked[:MAX_EVIDENCE_ROWS], 1)]
 
     queries = []
     work_dir = data["probe"].get("work_dir", "")
@@ -233,6 +241,7 @@ def build_bags(data: dict, status: str) -> dict:
         "status": status,
         "question": probe.get("question"),
         "candidates": candidates,
+        "candidates_all": candidates_all,
         "queries": queries,
         "coverage": coverage,
         "omissions": omissions,
@@ -295,6 +304,8 @@ def main() -> None:
     ap.add_argument("--out", default="/app/output/result.json")
     ap.add_argument("--status", default=None, choices=["success", "partial", "failed"])
     ap.add_argument("--check", action="store_true", help="validate the produced result and print a checklist")
+    ap.add_argument("--include-background", action="store_true",
+                    help="keep background-tier rows in the result (default: evidence files only)")
     ap.add_argument("--allow-extra", action="store_true",
                     help="DEBUG ONLY: keep non-contract keys (never used on the official path)")
     args = ap.parse_args()
@@ -310,6 +321,9 @@ def main() -> None:
 
     ranked = data["ranked"]
     status = args.status or ("success" if ranked else "partial")
+    if args.include_background:
+        for rec in data["ranked"]:
+            rec["tier"] = rec.get("tier") or "background"
     bags = build_bags(data, status)
 
     fields, kind, item_props, had_contract = contract_fields(data["probe"])
@@ -342,7 +356,7 @@ def main() -> None:
 
     # ---- evidence that is not an allowed result key lives in its own files ----
     out_dir = os.path.dirname(out_path)
-    C.write_jsonl(os.path.join(out_dir, "candidates_full.jsonl"), bags["candidates"])
+    C.write_jsonl(os.path.join(out_dir, "candidates_full.jsonl"), bags["candidates_all"])
     C.write_json(os.path.join(out_dir, "evidence.json"), {
         "case_id": bags["case_id"], "status": status,
         "contract": {"present": had_contract, "kind": kind, "fields": fields},
@@ -370,7 +384,8 @@ def main() -> None:
                                                           "out": out_path, "fields": fields})
 
     C.banner("emit", "OK", {"keys": len(result), "unresolved": len(unresolved),
-                            "candidates": len(bags["candidates"])})
+                            "candidates": len(bags["candidates"]),
+                            "evidence_rows": len(bags["candidates_all"])})
     if unresolved:
         C.eprint(f"  note: contract fields without a canonical value: {', '.join(unresolved)}")
     C.emit({"ok": True, "out": out_path, "keys": list(result.keys()),

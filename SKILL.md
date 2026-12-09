@@ -149,6 +149,11 @@ are mapped from the contract, including per-item names
 with no matching value is written as `null` and listed in
 `work/contract_resolution.json` - report it, do not guess.
 
+The returned list keeps `core` / `important` / `related` rows and drops
+`background` ones, which stay in `candidates_full.jsonl`; without a `top_k` in the
+case it returns at most 20. Pass `--include-background` only when the case
+explicitly asks for everything found.
+
 Also written next to the result: `candidates_full.jsonl` and `evidence.json`
 (coverage, omissions, uncertainty, ranking basis, query plan).
 

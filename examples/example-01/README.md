@@ -30,7 +30,9 @@ difference is the point of the step.
 
 ## Expected output
 
-`result.json`, strictly limited to the case's declared contract:
+`result.json`, strictly limited to the case's declared contract. It carries two
+rows, because the third record is graded `background` and background rows are
+context, not answers:
 
 ```json
 {
@@ -38,18 +40,26 @@ difference is the point of the step.
   "status": "success",
   "research_question": "How is machine learning used to predict link directions in knowledge graphs?",
   "ranked_papers": [
-    {"rank_position": 1, "paper_title": "...", "relevance_tier": "core", "why_relevant": "covers the research object and at least one of method/condition: ..."},
-    {"rank_position": 2, "relevance_tier": "related"},
-    {"rank_position": 3, "relevance_tier": "background",
-     "why_relevant": "matches the research object but not the method; topical look-alike: ..."}
+    {"rank_position": 1, "relevance_tier": "core",
+     "why_relevant": "covers the research object and at least one of method/condition: ..."},
+    {"rank_position": 2, "relevance_tier": "related",
+     "why_relevant": "partial overlap on one facet: ..."}
   ],
   "known_gaps": []
 }
 ```
 
-Note what changed between rank order and grading: rank 3 is the
-highest-scoring *look-alike* only if you sort lexically; the tier rule demotes it
-because the method facet is empty.
+The third record is **not** silently deleted. `candidates_full.jsonl`, written
+beside the result, keeps all three ranked rows and shows the grading that
+removed it:
 
-Two evidence files are written next to the result, and are where the detail
-lives: `candidates_full.jsonl` and `evidence.json`.
+```
+core       Relational learning for direction-aware link prediction in knowledge graphs
+related    Direction-aware link prediction: a survey
+background Link prediction without semantic relation types
+           -> "matches the research object but not the method; topical look-alike"
+```
+
+That is the behaviour worth checking: a title that echoes the question is not
+enough to make the answer list. If you need every row in `result.json` itself,
+run `emit.py --include-background` and say why.
