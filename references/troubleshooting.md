@@ -75,7 +75,10 @@ Observed rejections (attempt 152888, 152890, both "not counted"):
 
 Accepted and used here: `.md`, `.json`, `.py`, `.txt`. Keep the submission tree
 free of dotfiles, `.jsonl`, `.zip`, notebooks and anything else that is not a
-document or a script. Runtime evidence therefore goes out as a **JSON array**
+document or a script.
+
+`scripts/preflight_check.py --dir .` applies exactly this rule locally, so the
+rejection is found before submitting rather than afterwards. Runtime evidence therefore goes out as a **JSON array**
 (`candidates_full.json`), not JSONL.
 
 ## Recovering a broken run

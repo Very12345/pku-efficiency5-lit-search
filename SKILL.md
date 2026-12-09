@@ -236,6 +236,18 @@ the pipeline does not depend on them.
 `0` ok · `2` bad arguments · `3` upstream artefact missing (run the previous
 phase) · `4` nothing readable · `5` contract check or traceability check failed.
 
+## Packaging this skill
+
+If you change the skill and hand it to the platform again, run
+
+```bash
+python3 scripts/preflight_check.py --dir .
+```
+
+first. The platform rejects a package that carries a dotfile or a `.jsonl` file
+**before** any sandbox run, and a rejected package is never graded. Only `.md`,
+`.json`, `.py` and `.txt` are accepted.
+
 ## Worked examples
 
 Three, each with the commands and the expected shape in its own README. **None
