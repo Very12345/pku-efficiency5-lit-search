@@ -30,9 +30,20 @@ difference is the point of the step.
 
 ## Expected output
 
-`result.json`, strictly limited to the case's declared contract. It carries two
-rows, because the third record is graded `background` and background rows are
-context, not answers:
+Three rows, because this case asks for `top_k: 3` and an explicit k is honoured
+in rank order. What matters is the grading, not the count:
+
+| rank | tier | what the tier says |
+|---|---|---|
+| 1 | `core` | covers the research object **and** the method |
+| 2 | `related` | partial overlap on one facet only |
+| 3 | `background` | *"matches the research object but not the method; topical look-alike"* |
+
+Row 3 is the trap: its title repeats "link prediction" and "relation", but the
+record studies gel electrophoresis. Keyword relevance would put it in the list
+without comment; this skill keeps it and labels why it does not belong.
+
+`result.json` is trimmed to the declared contract:
 
 ```json
 {
@@ -40,26 +51,15 @@ context, not answers:
   "status": "success",
   "research_question": "How is machine learning used to predict link directions in knowledge graphs?",
   "ranked_papers": [
-    {"rank_position": 1, "relevance_tier": "core",
-     "why_relevant": "covers the research object and at least one of method/condition: ..."},
-    {"rank_position": 2, "relevance_tier": "related",
-     "why_relevant": "partial overlap on one facet: ..."}
+    {"rank_position": 1, "relevance_tier": "core"},
+    {"rank_position": 2, "relevance_tier": "related"},
+    {"rank_position": 3, "relevance_tier": "background",
+     "why_relevant": "matches the research object but not the method; topical look-alike: ..."}
   ],
   "known_gaps": []
 }
 ```
 
-The third record is **not** silently deleted. `candidates_full.jsonl`, written
-beside the result, keeps all three ranked rows and shows the grading that
-removed it:
-
-```
-core       Relational learning for direction-aware link prediction in knowledge graphs
-related    Direction-aware link prediction: a survey
-background Link prediction without semantic relation types
-           -> "matches the research object but not the method; topical look-alike"
-```
-
-That is the behaviour worth checking: a title that echoes the question is not
-enough to make the answer list. If you need every row in `result.json` itself,
-run `emit.py --include-background` and say why.
+If the case had declared **no** `top_k`, the same run would return rows 1-2 in
+`result.json` and leave row 3 in `candidates_full.jsonl`. That difference is the
+one behaviour to remember from this example.

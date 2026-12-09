@@ -18,6 +18,14 @@
       "publication_year": 2021,
       "relevance_tier": "related",
       "why_relevant": "partial overlap on one facet: object:0.25 (link); condition:0.401 (direction-aware)"
+    },
+    {
+      "rank_position": 3,
+      "paper_title": "Link prediction without semantic relation types",
+      "doi": "10.5555/example.003",
+      "publication_year": 2019,
+      "relevance_tier": "background",
+      "why_relevant": "matches the research object but not the method; topical look-alike: object:0.659 (link, relation)"
     }
   ],
   "known_gaps": [

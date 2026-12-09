@@ -148,11 +148,15 @@ def load_upstream(work: str) -> dict:
 
 def build_bags(data: dict, status: str) -> dict:
     probe, ranked, facets = data["probe"], data["ranked"], data["facets"]
-    top_k = (probe.get("constraints") or {}).get("top_k") or DEFAULT_TOP_K
-    # background rows are context, not answers: they stay in the evidence files
-    on_topic = [r for r in ranked if r.get("tier") != "background"]
-    pool = on_topic or ranked
-    selected = pool[:top_k] if top_k else pool
+    explicit_topk = (probe.get("constraints") or {}).get("top_k")
+    top_k = explicit_topk or DEFAULT_TOP_K
+    if explicit_topk:
+        # the case asked for k items: fill k, even if the tail is background
+        selected = ranked[:top_k]
+    else:
+        # no k requested: background rows are context, not answers
+        on_topic = [r for r in ranked if r.get("tier") != "background"]
+        selected = (on_topic or ranked)[:top_k]
 
     def make_candidate(i: int, rec: dict) -> dict:
         prov = rec.get("provenance") or []
