@@ -89,6 +89,8 @@ def main() -> None:
         description="Draft the facet/query plan from the probed research question.",
         epilog="Example: python3 scripts/build_queries.py --work /app/work",
     )
+    ap.add_argument("--input", default="/input",
+                    help="accepted for a uniform command shape; this phase reads probe.json")
     ap.add_argument("--work", default="/app/work")
     ap.add_argument("--max-queries", type=int, default=12)
     ap.add_argument("--out", default=None, help="plan path (default <work>/plan.json)")

@@ -20,12 +20,12 @@
     "type": "journal-article",
     "url": "https://doi.org/10.1038/s41467-021-22519-z",
     "keywords": [],
-    "score": 0.8091,
+    "score": 0.7575,
     "tier": "core",
-    "rationale": "covers the research object and at least one of method/condition: object:1.0 (abe, adenine, cytosine); method:0.65 (engineered, engineering, structure-guided); condition:1.0 (minimized, off-target, off-targeting)",
+    "rationale": "covers the research object and at least one of method/condition: object:1.0 (abe, cytosine, dna); method:1.0 (engineered, engineering, structure-guided); condition:1.0 (minimized, off-targeting, reduce)",
     "facets": {
       "f1": 1.0,
-      "f2": 0.65,
+      "f2": 1.0,
       "f3": 1.0
     },
     "evidence": [
@@ -55,13 +55,13 @@
     "type": "posted-content",
     "url": "https://doi.org/10.1101/631721",
     "keywords": [],
-    "score": 0.7117,
+    "score": 0.6757,
     "tier": "core",
-    "rationale": "covers the research object and at least one of method/condition: object:1.0 (abe, adenine, cbe); method:0.405 (engineering, structure-guided); condition:0.783 (off-target, reduced, rna)",
+    "rationale": "covers the research object and at least one of method/condition: object:1.0 (cbe, crispr, abe); method:0.662 (engineering, structure-guided); condition:1.0 (reduced, rna, off-target)",
     "facets": {
       "f1": 1.0,
-      "f2": 0.405,
-      "f3": 0.783
+      "f2": 0.662,
+      "f3": 1.0
     },
     "evidence": [
       {
@@ -92,12 +92,12 @@
     "type": "posted-content",
     "url": "https://doi.org/10.21203/rs.3.rs-73017/v1",
     "keywords": [],
-    "score": 0.5913,
+    "score": 0.5602,
     "tier": "core",
-    "rationale": "covers the research object and at least one of method/condition: object:1.0 (abe, adenine, cytosine); method:0.447 (engineered, structure-guided); condition:1.0 (minimized, off-target, off-targeting)",
+    "rationale": "covers the research object and at least one of method/condition: object:1.0 (abe, cytosine, dna); method:0.732 (engineered, structure-guided); condition:1.0 (minimized, off-targeting, reduce)",
     "facets": {
       "f1": 1.0,
-      "f2": 0.447,
+      "f2": 0.732,
       "f3": 1.0
     },
     "evidence": [
@@ -110,39 +110,6 @@
   },
   {
     "rank": 4,
-    "doi": "10.1038/s42003-019-0745-3",
-    "title": "Cytosine base editor 4 but not adenine base editor generates off-target mutations in mouse embryos",
-    "authors": [
-      "Hye Kyung Lee",
-      "Harold E. Smith",
-      "Chengyu Liu",
-      "Michaela Willi",
-      "Lothar Hennighausen"
-    ],
-    "year": 2020,
-    "venue": "Communications Biology",
-    "abstract": "<jats:title>Abstract</jats:title> <jats:p>Deaminase base editing has emerged as a tool to install or correct point mutations in the genomes of living cells in a wide range of organisms. However, the genome-wide off-target effects introduced by base editors in the mammalian genome have been examined in only one study. Here, we have investigated the fidelity of cytosine base editor 4 (BE4) and adenine base editors (ABE) in mouse embryos using unbiased whole-genome sequencing of a family-based trio cohort. The same sgRNA was used for BE4 and ABE. We demonstrate that BE4-edited mice carry an excess of single-nucleotide variants and deletions compared to ABE-edited mice and controls. Therefore, an optimization of cytosine base editors is required to improve its fidelity. While the remarkable fidelity of ABE has implications for a wide range of applications, the occurrence of rare aberrant C-to-T conversions at specific target sites needs to be addressed.</jats:p>",
-    "type": "journal-article",
-    "url": "https://doi.org/10.1038/s42003-019-0745-3",
-    "keywords": [],
-    "score": 0.4725,
-    "tier": "background",
-    "rationale": "matches the research object but not the method; topical look-alike: object:0.757 (abe, adenine, cytosine); condition:0.186 (off-target)",
-    "facets": {
-      "f1": 0.757,
-      "f2": 0.0,
-      "f3": 0.186
-    },
-    "evidence": [
-      {
-        "file": "crossref_response.json",
-        "locator": "$.message.items[0]",
-        "sha256": "a104df65ad329f61a4f0ff1f1510db007782f49108d1655f9f539a27737a6f4a"
-      }
-    ]
-  },
-  {
-    "rank": 5,
     "doi": "10.1016/j.omtn.2022.07.026",
     "title": "Engineering an adenine base editor in human embryonic stem cells with minimal DNA and RNA off-target activities",
     "authors": [
@@ -161,18 +128,51 @@
     "type": "journal-article",
     "url": "https://doi.org/10.1016/j.omtn.2022.07.026",
     "keywords": [],
-    "score": 0.4161,
-    "tier": "related",
-    "rationale": "partial overlap on one facet: object:0.494 (adenine, dna); method:0.202 (engineering); condition:0.398 (off-target, rna)",
+    "score": 0.5099,
+    "tier": "core",
+    "rationale": "covers the research object and at least one of method/condition: object:0.718 (dna, adenine); method:0.331 (engineering); condition:0.652 (rna, off-target)",
     "facets": {
-      "f1": 0.494,
-      "f2": 0.202,
-      "f3": 0.398
+      "f1": 0.718,
+      "f2": 0.331,
+      "f3": 0.652
     },
     "evidence": [
       {
         "file": "crossref_response.json",
         "locator": "$.message.items[4]",
+        "sha256": "a104df65ad329f61a4f0ff1f1510db007782f49108d1655f9f539a27737a6f4a"
+      }
+    ]
+  },
+  {
+    "rank": 5,
+    "doi": "10.1038/s42003-019-0745-3",
+    "title": "Cytosine base editor 4 but not adenine base editor generates off-target mutations in mouse embryos",
+    "authors": [
+      "Hye Kyung Lee",
+      "Harold E. Smith",
+      "Chengyu Liu",
+      "Michaela Willi",
+      "Lothar Hennighausen"
+    ],
+    "year": 2020,
+    "venue": "Communications Biology",
+    "abstract": "<jats:title>Abstract</jats:title> <jats:p>Deaminase base editing has emerged as a tool to install or correct point mutations in the genomes of living cells in a wide range of organisms. However, the genome-wide off-target effects introduced by base editors in the mammalian genome have been examined in only one study. Here, we have investigated the fidelity of cytosine base editor 4 (BE4) and adenine base editors (ABE) in mouse embryos using unbiased whole-genome sequencing of a family-based trio cohort. The same sgRNA was used for BE4 and ABE. We demonstrate that BE4-edited mice carry an excess of single-nucleotide variants and deletions compared to ABE-edited mice and controls. Therefore, an optimization of cytosine base editors is required to improve its fidelity. While the remarkable fidelity of ABE has implications for a wide range of applications, the occurrence of rare aberrant C-to-T conversions at specific target sites needs to be addressed.</jats:p>",
+    "type": "journal-article",
+    "url": "https://doi.org/10.1038/s42003-019-0745-3",
+    "keywords": [],
+    "score": 0.4989,
+    "tier": "background",
+    "rationale": "matches the research object but not the method; topical look-alike: object:1.0 (abe, cytosine, adenine); condition:0.304 (off-target)",
+    "facets": {
+      "f1": 1.0,
+      "f2": 0.0,
+      "f3": 0.304
+    },
+    "evidence": [
+      {
+        "file": "crossref_response.json",
+        "locator": "$.message.items[0]",
         "sha256": "a104df65ad329f61a4f0ff1f1510db007782f49108d1655f9f539a27737a6f4a"
       }
     ]

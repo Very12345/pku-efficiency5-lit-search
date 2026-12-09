@@ -9,7 +9,7 @@ The probe never invents a field: anything it cannot find is reported as null
 with the reason recorded in `notes`.
 
 Usage:
-  probe.py --input /input --work /app/work
+  probe.py [--input /input] [--work /app/work] [--probe-out PATH]
 Exit codes: 0 ok, 3 no case material found, 2 bad arguments.
 """
 
@@ -172,7 +172,9 @@ def main() -> None:
     )
     ap.add_argument("--input", default="/input", help="official input directory (default /input)")
     ap.add_argument("--work", default="/app/work", help="scratch directory for intermediate evidence")
-    ap.add_argument("--out", default=None, help="probe.json path (default <work>/probe.json)")
+    ap.add_argument("--probe-out", default=None,
+                    help="where to write probe.json (default <work>/probe.json); "
+                         "--out is reserved for the deliverable that emit.py writes")
     args = ap.parse_args()
 
     work = C.ensure_dir(args.work)
@@ -266,7 +268,7 @@ def main() -> None:
         "network_policy": "disabled-by-default",
         "notes": notes,
     }
-    out = args.out or os.path.join(work, "probe.json")
+    out = args.probe_out or os.path.join(work, "probe.json")
     C.write_json(out, probe)
 
     C.banner("probe", "OK", {

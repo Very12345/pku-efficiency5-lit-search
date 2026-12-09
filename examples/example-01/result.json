@@ -9,7 +9,7 @@
       "doi": "10.5555/example.001",
       "publication_year": 2020,
       "relevance_tier": "core",
-      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (link, links, relational); method:0.389 (model); condition:0.93 (direction, direction-aware)"
+      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (links, relational, link); method:0.425 (model); condition:0.845 (direction, direction-aware)"
     },
     {
       "rank_position": 2,
@@ -17,7 +17,7 @@
       "doi": "10.5555/example.002",
       "publication_year": 2021,
       "relevance_tier": "related",
-      "why_relevant": "partial overlap on one facet: object:0.25 (link); condition:0.401 (direction-aware)"
+      "why_relevant": "partial overlap on one facet: object:0.318 (link); condition:0.364 (direction-aware)"
     },
     {
       "rank_position": 3,
@@ -25,7 +25,7 @@
       "doi": "10.5555/example.003",
       "publication_year": 2019,
       "relevance_tier": "background",
-      "why_relevant": "matches the research object but not the method; topical look-alike: object:0.659 (link, relation)"
+      "why_relevant": "matches the research object but not the method; topical look-alike: object:0.839 (relation, link)"
     }
   ],
   "known_gaps": [

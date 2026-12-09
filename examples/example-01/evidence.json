@@ -212,5 +212,6 @@
       "target": "local-corpus",
       "executed": true
     }
-  ]
+  ],
+  "query_plan_source": "dev/tmp/gen-01\\plan.json"
 }

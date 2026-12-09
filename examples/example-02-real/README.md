@@ -33,7 +33,7 @@ python3 scripts/emit.py          --work /tmp/ex2 --out /tmp/ex2-result.json --ch
 ## What the run shows
 
 - `extract` finds 5 records, 5 with a resolvable DOI, none needing a merge.
-- `rank` grades 3 `core`, 1 `related`, 1 `background`.
+- `rank` grades 4 `core` and 1 `background`.
 - The `background` row is the mouse-embryo CBE4 study: it measures off-target
   mutations, but the question asks about *engineering or delivery that reduces
   RNA off-target*, and that facet is empty for it.

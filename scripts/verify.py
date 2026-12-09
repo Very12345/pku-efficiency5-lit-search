@@ -30,13 +30,25 @@ import _common as C  # noqa: E402
 from extract import load_file  # noqa: E402
 
 
+def looks_bibliographic(row: dict) -> bool:
+    """A candidate row names a paper; a gap or an uncertainty note does not."""
+    if not isinstance(row, dict):
+        return False
+    for key, value in row.items():
+        low = str(key).lower()
+        if "doi" == low or "title" in low:
+            if isinstance(value, str) and value.strip():
+                return True
+    return False
+
+
 def candidate_rows(result: dict) -> list:
     for key in ("ranked_papers", "candidates", "papers", "results", "records"):
         value = result.get(key)
-        if isinstance(value, list) and value and isinstance(value[0], dict):
+        if isinstance(value, list) and value and looks_bibliographic(value[0]):
             return value
     for value in result.values():
-        if isinstance(value, list) and value and isinstance(value[0], dict):
+        if isinstance(value, list) and value and looks_bibliographic(value[0]):
             return value
     return []
 

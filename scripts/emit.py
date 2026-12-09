@@ -149,7 +149,7 @@ def load_upstream(work: str) -> dict:
     return {"probe": probe, "records": records, "ranked": ranked, "facets": facets}
 
 
-def build_bags(data: dict, status: str) -> dict:
+def build_bags(data: dict, status: str, out_dir: str = "") -> dict:
     probe, ranked, facets = data["probe"], data["ranked"], data["facets"]
     explicit_topk = (probe.get("constraints") or {}).get("top_k")
     top_k = explicit_topk or DEFAULT_TOP_K
@@ -185,15 +185,29 @@ def build_bags(data: dict, status: str) -> dict:
     candidates = [make_candidate(i, rec) for i, rec in enumerate(selected, 1)]
     candidates_all = [make_candidate(i, rec) for i, rec in enumerate(ranked[:MAX_EVIDENCE_ROWS], 1)]
 
-    queries = []
-    work_dir = data["probe"].get("work_dir", "")
-    for name in ("plan.json", "queries.json"):
-        plan_path = os.path.join(work_dir, name)
-        if os.path.isfile(plan_path):
-            plan = C.read_json(plan_path)
-            if isinstance(plan, dict) and plan.get("queries"):
-                queries = plan["queries"]
-                break
+    queries, plan_found_at = [], None
+    # the plan can sit in the work dir, next to the result, or in the cwd; look in all
+    # three rather than silently returning an empty query log
+    work_dir = data["probe"].get("work_dir") or ""
+    search_dirs = [work_dir, out_dir, os.getcwd()]
+    for directory in search_dirs:
+        if not directory:
+            continue
+        for name in ("plan.json", "queries.json"):
+            plan_path = os.path.join(directory, name)
+            if os.path.isfile(plan_path):
+                try:
+                    plan = C.read_json(plan_path)
+                except Exception:  # noqa: BLE001
+                    continue
+                if isinstance(plan, dict) and plan.get("queries"):
+                    queries = plan["queries"]
+                    plan_found_at = plan_path
+                    break
+        if queries:
+            break
+    if not queries:
+        C.eprint("WARN no plan.json with queries found; the query log in the result will be empty")
 
     coverage = {
         "facets_used": [{"id": f.get("id"), "role": f.get("role"), "label": (f.get("label") or "")[:80]}
@@ -251,6 +265,7 @@ def build_bags(data: dict, status: str) -> dict:
         "candidates_all": candidates_all,
         "queries": queries,
         "coverage": coverage,
+        "plan_found_at": plan_found_at,
         "omissions": omissions,
         "uncertainty": uncertainty,
         "evidence": [{"file": f.get("file"), "locator": p.get("locator"), "sha256": p.get("sha256")}
@@ -331,7 +346,7 @@ def main() -> None:
     if args.include_background:
         for rec in data["ranked"]:
             rec["tier"] = rec.get("tier") or "background"
-    bags = build_bags(data, status)
+    bags = build_bags(data, status, os.path.dirname(os.path.abspath(args.out)))
 
     fields, kind, item_props, had_contract = contract_fields(data["probe"])
     if had_contract and not fields:
@@ -372,6 +387,7 @@ def main() -> None:
         "coverage": bags["coverage"], "omissions": bags["omissions"],
         "uncertainty": bags["uncertainty"], "ranking_basis": bags["ranking_basis"],
         "query_plan": bags["queries"],
+        "query_plan_source": bags.get("plan_found_at"),
     })
     C.write_json(os.path.join(work, "contract_resolution.json"), {
         "present": had_contract, "kind": kind, "fields": fields,

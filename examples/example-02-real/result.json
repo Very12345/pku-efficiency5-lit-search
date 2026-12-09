@@ -10,7 +10,7 @@
       "publication_year": 2021,
       "journal": "Nature Communications",
       "relevance_tier": "core",
-      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (abe, adenine, cytosine); method:0.65 (engineered, engineering, structure-guided); condition:1.0 (minimized, off-target, off-targeting)"
+      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (abe, cytosine, dna); method:1.0 (engineered, engineering, structure-guided); condition:1.0 (minimized, off-targeting, reduce)"
     },
     {
       "rank_position": 2,
@@ -19,7 +19,7 @@
       "publication_year": 2019,
       "journal": "bioRxiv",
       "relevance_tier": "core",
-      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (abe, adenine, cbe); method:0.405 (engineering, structure-guided); condition:0.783 (off-target, reduced, rna)"
+      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (cbe, crispr, abe); method:0.662 (engineering, structure-guided); condition:1.0 (reduced, rna, off-target)"
     },
     {
       "rank_position": 3,
@@ -28,33 +28,28 @@
       "publication_year": 2020,
       "journal": "Research Square",
       "relevance_tier": "core",
-      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (abe, adenine, cytosine); method:0.447 (engineered, structure-guided); condition:1.0 (minimized, off-target, off-targeting)"
+      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (abe, cytosine, dna); method:0.732 (engineered, structure-guided); condition:1.0 (minimized, off-targeting, reduce)"
     },
     {
       "rank_position": 4,
+      "paper_title": "Engineering an adenine base editor in human embryonic stem cells with minimal DNA and RNA off-target activities",
+      "doi": "10.1016/j.omtn.2022.07.026",
+      "publication_year": 2022,
+      "journal": "Molecular Therapy - Nucleic Acids",
+      "relevance_tier": "core",
+      "why_relevant": "covers the research object and at least one of method/condition: object:0.718 (dna, adenine); method:0.331 (engineering); condition:0.652 (rna, off-target)"
+    },
+    {
+      "rank_position": 5,
       "paper_title": "Cytosine base editor 4 but not adenine base editor generates off-target mutations in mouse embryos",
       "doi": "10.1038/s42003-019-0745-3",
       "publication_year": 2020,
       "journal": "Communications Biology",
       "relevance_tier": "background",
-      "why_relevant": "matches the research object but not the method; topical look-alike: object:0.757 (abe, adenine, cytosine); condition:0.186 (off-target)"
-    },
-    {
-      "rank_position": 5,
-      "paper_title": "Engineering an adenine base editor in human embryonic stem cells with minimal DNA and RNA off-target activities",
-      "doi": "10.1016/j.omtn.2022.07.026",
-      "publication_year": 2022,
-      "journal": "Molecular Therapy - Nucleic Acids",
-      "relevance_tier": "related",
-      "why_relevant": "partial overlap on one facet: object:0.494 (adenine, dna); method:0.202 (engineering); condition:0.398 (off-target, rna)"
+      "why_relevant": "matches the research object but not the method; topical look-alike: object:1.0 (abe, cytosine, adenine); condition:0.304 (off-target)"
     }
   ],
   "known_gaps": [
-    {
-      "kind": "coverage",
-      "statement": "facet coverage stayed low for f2",
-      "impact": "the evidence base may not address every part of the question equally"
-    },
     {
       "kind": "scope",
       "statement": "results are limited to the material present in the official input directory; no live database coverage was attempted",

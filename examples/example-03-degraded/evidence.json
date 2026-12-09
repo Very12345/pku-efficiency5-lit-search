@@ -130,5 +130,6 @@
       "executed": false,
       "note": "draft: refine wording for the actual literature language before running rank.py"
     }
-  ]
+  ],
+  "query_plan_source": "dev/tmp/gen-03-degraded\\plan.json"
 }

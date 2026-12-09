@@ -67,35 +67,14 @@
     ],
     "mode": "local",
     "supplement": {
-      "triggered": true,
-      "gaps": [
-        {
-          "facet": "f2",
-          "role": "method",
-          "rate": 0.2
-        }
-      ],
-      "terms": [
-        "jats",
-        "bold",
-        "activities",
-        "italic",
-        "tada",
-        "title"
-      ],
+      "triggered": false,
+      "gaps": [],
+      "terms": [],
       "promoted": 0,
-      "notes": [
-        "one supplementary pass only; mined terms come from the corpus itself and are not treated as user intent"
-      ],
-      "promoted_keys": []
+      "notes": []
     }
   },
   "omissions": [
-    {
-      "kind": "coverage",
-      "statement": "facet coverage stayed low for f2",
-      "impact": "the evidence base may not address every part of the question equally"
-    },
     {
       "kind": "scope",
       "statement": "results are limited to the material present in the official input directory; no live database coverage was attempted",
@@ -227,5 +206,6 @@
       "target": "local-corpus",
       "executed": true
     }
-  ]
+  ],
+  "query_plan_source": "dev/tmp/gen-02-real\\plan.json"
 }

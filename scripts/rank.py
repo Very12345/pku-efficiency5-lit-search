@@ -48,7 +48,11 @@ using used use based new novel recent high low large small different
 
 FACET_WEIGHTS = {"object": 1.0, "method": 0.9, "condition": 0.8}
 # share of a facet's term mass that counts as "this facet is addressed"
-FACET_SATURATION = 0.30
+FACET_SATURATION = 0.55
+# the facet's strongest terms that define whether the facet is addressed
+FACET_CORE_TERMS = 3
+# a facet counts as "hit" from this coverage upward
+TIER_HIT = 0.30
 
 
 def split_clauses(question: str) -> list:
@@ -109,9 +113,16 @@ def coverage_for(rec: dict, facets: list, idf: dict) -> tuple:
                                                  " ".join(rec.get("keywords") or [])])))
     per_facet, total_w, hit_w = {}, 0.0, 0.0
     for facet in facets:
-        weights = [idf.get(t, 1.0) for t in facet["terms"]]
-        wsum = sum(weights) or 1.0
-        hits = [t for t in facet["terms"] if t in bag]
+        # Coverage is measured on the facet's *strongest* terms, not on its whole list:
+        # a long list of rare words must not dilute a paper that matches the core term.
+        ordered = sorted(facet["terms"], key=lambda t: -idf.get(t, 1.0))
+        # Denominator: three *average* terms of the facet, not the whole list and not
+        # the three rarest. The whole list lets a long tail dilute a strong match; the
+        # rarest three make a paper that matches the common core term score zero.
+        weights = [idf.get(t, 1.0) for t in ordered]
+        mean_mass = (sum(weights) / len(weights)) if weights else 1.0
+        wsum = FACET_CORE_TERMS * mean_mass or 1.0
+        hits = [t for t in ordered if t in bag]
         hit = sum(idf.get(t, 1.0) for t in hits)
         # a facet counts as addressed once a paper carries a fair share of its mass
         sat = min(1.0, hit / (FACET_SATURATION * wsum)) if wsum else 0.0
@@ -137,20 +148,33 @@ def metadata_score(rec: dict) -> float:
     return sum(bool(rec.get(k)) for k in ("doi", "title", "authors", "year", "venue")) / 5.0
 
 
-def tier_for(per_facet: dict, facets: list, overall: float) -> tuple:
+REVIEW_WORDS = ("review", "survey", "overview", "perspective", "tutorial", "primer",
+                "综述", "述评", "进展")
+
+
+def looks_like_review(rec: dict) -> bool:
+    """A review has no methods facet of its own; the mismatch rule must not fire."""
+    kind = (rec.get("type") or "").lower()
+    if "review" in kind:
+        return True
+    title = (rec.get("title") or "").lower()
+    return any(word in title for word in REVIEW_WORDS)
+
+
+def tier_for(per_facet: dict, facets: list, overall: float, is_review: bool = False) -> tuple:
     """Grade a record, and say why. Method mismatch is a first-class outcome."""
     hit = {f["id"]: per_facet.get(f["id"], {}).get("coverage", 0.0) for f in facets}
-    roles_hit = {f["role"] for f in facets if hit.get(f["id"], 0.0) >= 0.4}
+    roles_hit = {f["role"] for f in facets if hit.get(f["id"], 0.0) >= TIER_HIT}
     object_facets = [f for f in facets if f["role"] == "object"]
     method_facets = [f for f in facets if f["role"] == "method" and f.get("required", True)]
-    object_hit = any(hit.get(f["id"], 0.0) >= 0.4 for f in object_facets)
+    object_hit = any(hit.get(f["id"], 0.0) >= TIER_HIT for f in object_facets)
     method_absent = bool(method_facets) and all(hit.get(f["id"], 0.0) <= 0.05 for f in method_facets)
 
-    if object_hit and method_absent:
+    if object_hit and method_absent and not is_review:
         return "background", "matches the research object but not the method; topical look-alike"
     if object_hit and ({"method", "condition"} & roles_hit) and overall >= 0.40:
         return "core", "covers the research object and at least one of method/condition"
-    n_hit = sum(1 for v in hit.values() if v >= 0.4)
+    n_hit = sum(1 for v in hit.values() if v >= TIER_HIT)
     if n_hit >= 2 and overall >= 0.28:
         return "important", "covers several facets but not object+method together"
     if n_hit >= 1:
@@ -175,6 +199,8 @@ def main() -> None:
         description="Rank harvested records by facet coverage and run one supplementary pass.",
         epilog="Example: python3 scripts/rank.py --work /app/work --top 40 --table",
     )
+    ap.add_argument("--input", default="/input",
+                    help="accepted for a uniform command shape; this phase reads probe.json")
     ap.add_argument("--work", default="/app/work")
     ap.add_argument("--top", type=int, default=40, help="rows shown in --table mode")
     ap.add_argument("--table", action="store_true", help="print a compact agent-readable table")
@@ -242,7 +268,7 @@ def main() -> None:
                  + 0.12 * signals["metadata"]
                  + 0.15 * signals["citation"]
                  + 0.13 * signals["expansion"])
-        tier, tier_reason = tier_for(per_facet, facets, overall)
+        tier, tier_reason = tier_for(per_facet, facets, overall, looks_like_review(rec))
         scored.append({
             **rec,
             "facets": per_facet,
