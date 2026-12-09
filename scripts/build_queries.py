@@ -153,6 +153,41 @@ def main() -> None:
             "Move terms between facets when the draft mis-tags a role. Keep f* ids stable."
         ),
     }
+    # ---- lint: do the draft's terms actually occur in the harvested corpus? ----
+    lint = {"checked": False}
+    records_path = os.path.join(work, "records.jsonl")
+    if os.path.isfile(records_path):
+        corpus = set()
+        for rec in C.read_jsonl(records_path):
+            corpus |= C.content_terms(" ".join(filter(None, [
+                rec.get("title", ""),
+                " ".join(rec.get("keywords") or []),
+                (rec.get("abstract") or "")[:2000],
+            ])))
+        if corpus:
+            in_corpus, missing = [], []
+            for facet in facets:
+                for term in facet["terms"]:
+                    (in_corpus if term.lower() in corpus else missing).append(term)
+            ratio = len(in_corpus) / max(len(in_corpus) + len(missing), 1)
+            lint = {
+                "checked": True,
+                "terms_matched": len(in_corpus),
+                "terms_missing": len(missing),
+                "match_ratio": round(ratio, 3),
+                "missing_sample": missing[:15],
+            }
+            if ratio < 0.34:
+                lint["verdict"] = (
+                    "the draft barely overlaps the corpus - almost always a language or "
+                    "wording mismatch. Rewrite the facet terms in the language the records use "
+                    "before ranking, or the ranking will be meaningless"
+                )
+                C.eprint("WARN plan nearly disjoint from the corpus: rewrite the terms (see plan.json lint)")
+            else:
+                lint["verdict"] = "the draft overlaps the corpus; refine wording, then rank"
+    plan["lint"] = lint
+
     out = args.out or os.path.join(work, "plan.json")
     C.write_json(out, plan)
 
@@ -164,6 +199,7 @@ def main() -> None:
         "facets": [{"id": f["id"], "role": f["role"], "n_terms": len(f["terms"]),
                     "label": f["label"][:60]} for f in facets],
         "untranslated": [f["id"] for f in facets if not f["lexicon_hits"]],
+        "lint": plan.get("lint"),
         "note": "this is a draft; the agent owns cross-language wording",
     })
 

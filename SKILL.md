@@ -112,6 +112,12 @@ Writes `plan.json` with facets split into `object` / `method` / `condition` and
 terms translated through a small built-in glossary. The draft is mechanical and
 partly wrong - that is expected.
 
+It also reports a **lint**: how many of the draft's terms actually occur in the
+harvested corpus. `match_ratio` below ~0.34 means the plan is disjoint from the
+records - nearly always a language or wording mismatch. Treat that warning as
+blocking: ranking against a disjoint plan produces a meaningless order, and no
+later step fixes it.
+
 **Now edit `plan.json` yourself.** This is the step the script cannot do:
 
 - Read the research question in its original language. If the literature is in
