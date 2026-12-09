@@ -206,8 +206,16 @@ the pipeline does not depend on them.
 `0` ok · `2` bad arguments · `3` upstream artefact missing (run the previous
 phase) · `4` nothing readable · `5` contract check failed.
 
-## Worked example
+## Worked examples
 
-`examples/example-01/` contains a small synthetic input and the result it
-produces. **It is an example, not an official case result.** See
-`examples/example-01/README.md` for the commands and the expected shape.
+Three, each with the commands and the expected shape in its own README. **None
+is an official case result.**
+
+| Directory | Shows |
+|---|---|
+| `examples/example-01/` | the smallest possible run, including a topical look-alike that must be graded `background` |
+| `examples/example-02-real/` | real Crossref records, a question in one language and literature in another |
+| `examples/example-03-degraded/` | broken input: `status: partial`, an empty list, and the parse error named in `known_gaps` |
+
+Read example-03 if you only read one: the failure path is where most of the
+reliability score lives.

@@ -1,0 +1,180 @@
+[
+  {
+    "rank": 1,
+    "doi": "10.1038/s41467-021-22519-z",
+    "title": "Structure-guided engineering of adenine base editor with minimized RNA off-targeting activity",
+    "authors": [
+      "Jianan Li",
+      "Wenxia Yu",
+      "Shisheng Huang",
+      "Susu Wu",
+      "Liping Li",
+      "Jiankui Zhou",
+      "Yu Cao",
+      "Xingxu Huang",
+      "Yunbo Qiao"
+    ],
+    "year": 2021,
+    "venue": "Nature Communications",
+    "abstract": "<jats:title>Abstract</jats:title> <jats:p> Both adenine base editors (ABEs) and cytosine base editors (CBEs) have been recently revealed to induce transcriptome-wide RNA off-target editing in a guide RNA-independent manner. Here we construct a reporter system containing <jats:italic>E.coli Hokb</jats:italic> gene with a tRNA-like motif for robust detection of RNA editing activities as the optimized ABE, ABEmax, induces highly efficient A-to-I (inosine) editing within an <jats:italic>E.coli</jats:italic> tRNA-like structure. Then, we design mutations to disrupt the potential interaction between TadA and tRNAs in structure-guided principles and find that Arginine 153 (R153) within TadA is essential for deaminating RNAs with core tRNA-like structures. Two ABEmax or mini ABEmax variants (TadA* fused with Cas9n) with deletion of R153 within TadA and/or TadA* (named as del153/del153* and mini del153) are successfully engineered, showing minimized RNA off-targeting, but comparable DNA on-targeting activities. Moreover, R153 deletion in recently reported ABE8e or ABE8s can also largely reduce their RNA off-targeting activities. Taken together, we develop a strategy to generate engineered A",
+    "type": "journal-article",
+    "url": "https://doi.org/10.1038/s41467-021-22519-z",
+    "keywords": [],
+    "score": 0.8091,
+    "tier": "core",
+    "rationale": "covers the research object and at least one of method/condition: object:1.0 (abe, adenine, cytosine); method:0.65 (engineered, engineering, structure-guided); condition:1.0 (minimized, off-target, off-targeting)",
+    "facets": {
+      "f1": 1.0,
+      "f2": 0.65,
+      "f3": 1.0
+    },
+    "evidence": [
+      {
+        "file": "crossref_response.json",
+        "locator": "$.message.items[1]",
+        "sha256": "a104df65ad329f61a4f0ff1f1510db007782f49108d1655f9f539a27737a6f4a"
+      }
+    ]
+  },
+  {
+    "rank": 2,
+    "doi": "10.1101/631721",
+    "title": "CRISPR adenine and cytosine base editors with reduced RNA off-target activities",
+    "authors": [
+      "Julian Grünewald",
+      "Ronghao Zhou",
+      "Sowmya Iyer",
+      "Caleb A. Lareau",
+      "Sara P. Garcia",
+      "Martin J. Aryee",
+      "J. Keith Joung"
+    ],
+    "year": 2019,
+    "venue": "bioRxiv",
+    "abstract": "<jats:title>Abstract</jats:title> <jats:p> CRISPR-guided DNA base editors enable the efficient installation of targeted single-nucleotide changes. Cytosine or adenine base editors ( <jats:bold>CBE</jats:bold> s or <jats:bold>ABE</jats:bold> s), which are fusions of cytidine or adenosine deaminases to CRISPR-Cas nickases, can efficiently induce DNA C-to-T or A-to-G alterations in DNA, respectively <jats:sup>1-4</jats:sup> . We recently demonstrated that both the widely used CBE BE3 (harboring a rat APOBEC1 cytidine deaminase) and the optimized ABEmax editor can induce tens of thousands of guide RNA-independent, transcriptome-wide RNA base edits in human cells with high efficiencies <jats:sup>5</jats:sup> . In addition, we showed the feasibility of creating SElective Curbing of Unwanted RNA Editing ( <jats:bold>SECURE</jats:bold> )-BE3 variants that exhibit substantially reduced unwanted RNA editing activities while retaining robust and more precise on-target DNA editing <jats:sup>5</jats:sup> . Here we describe structure-guided engineering of SECURE-ABE variants that not only possess reduced off-target RNA editing with comparable on-target DNA activities but are also the smallest <j",
+    "type": "posted-content",
+    "url": "https://doi.org/10.1101/631721",
+    "keywords": [],
+    "score": 0.7117,
+    "tier": "core",
+    "rationale": "covers the research object and at least one of method/condition: object:1.0 (abe, adenine, cbe); method:0.405 (engineering, structure-guided); condition:0.783 (off-target, reduced, rna)",
+    "facets": {
+      "f1": 1.0,
+      "f2": 0.405,
+      "f3": 0.783
+    },
+    "evidence": [
+      {
+        "file": "crossref_response.json",
+        "locator": "$.message.items[3]",
+        "sha256": "a104df65ad329f61a4f0ff1f1510db007782f49108d1655f9f539a27737a6f4a"
+      }
+    ]
+  },
+  {
+    "rank": 3,
+    "doi": "10.21203/rs.3.rs-73017/v1",
+    "title": "Upgraded adenine base editor (uABE) with minimized RNA off-targeting activity",
+    "authors": [
+      "Jianan Li",
+      "Wenxia Yu",
+      "Shisheng Huang",
+      "Susu Wu",
+      "Liping Li",
+      "Jiankui Zhou",
+      "Yu Cao",
+      "Xingxu Huang",
+      "Yunbo Qiao"
+    ],
+    "year": 2020,
+    "venue": "Research Square",
+    "abstract": "<title>Abstract</title> <p>Both adenine base editors (ABEs) and cytosine base editors (CBEs) have been recently revealed to induce transcriptome-wide RNA off-target editing in a guide RNA-independent manner. As the optimized ABE, ABEmax, induces highly efficient A-to-I (inosine) editing within an <italic>E.coli</italic> tRNA-like structure, we construct a reporter system containing <italic>E.coli</italic> Hokb gene with a tRNA-like motif for robust detection of RNA editing activities. Then, we design mutations to disrupt the interaction between TadA and tRNAs in structure-guided principles, and find that Arginine 153 (R153) within TadA is essential for recognizing core tRNA-like structures. Two ABEmax or mini ABEmax variants (TadA* fused with Cas9 (D10A)) with deletion of R153 within TadA and/or TadA* (named as del153/del153* and mini del153) are successfully engineered, showing minimized RNA editing, but comparable DNA on-targeting activities. Moreover, del153 in recently reported ABE8e or ABE8s can also largely reduce their RNA off-targeting activities. Taken together, we develop a strategy to generate upgraded ABEs (uABEs) with minimized RNA off-target activities.</p>",
+    "type": "posted-content",
+    "url": "https://doi.org/10.21203/rs.3.rs-73017/v1",
+    "keywords": [],
+    "score": 0.5913,
+    "tier": "core",
+    "rationale": "covers the research object and at least one of method/condition: object:1.0 (abe, adenine, cytosine); method:0.447 (engineered, structure-guided); condition:1.0 (minimized, off-target, off-targeting)",
+    "facets": {
+      "f1": 1.0,
+      "f2": 0.447,
+      "f3": 1.0
+    },
+    "evidence": [
+      {
+        "file": "crossref_response.json",
+        "locator": "$.message.items[2]",
+        "sha256": "a104df65ad329f61a4f0ff1f1510db007782f49108d1655f9f539a27737a6f4a"
+      }
+    ]
+  },
+  {
+    "rank": 4,
+    "doi": "10.1038/s42003-019-0745-3",
+    "title": "Cytosine base editor 4 but not adenine base editor generates off-target mutations in mouse embryos",
+    "authors": [
+      "Hye Kyung Lee",
+      "Harold E. Smith",
+      "Chengyu Liu",
+      "Michaela Willi",
+      "Lothar Hennighausen"
+    ],
+    "year": 2020,
+    "venue": "Communications Biology",
+    "abstract": "<jats:title>Abstract</jats:title> <jats:p>Deaminase base editing has emerged as a tool to install or correct point mutations in the genomes of living cells in a wide range of organisms. However, the genome-wide off-target effects introduced by base editors in the mammalian genome have been examined in only one study. Here, we have investigated the fidelity of cytosine base editor 4 (BE4) and adenine base editors (ABE) in mouse embryos using unbiased whole-genome sequencing of a family-based trio cohort. The same sgRNA was used for BE4 and ABE. We demonstrate that BE4-edited mice carry an excess of single-nucleotide variants and deletions compared to ABE-edited mice and controls. Therefore, an optimization of cytosine base editors is required to improve its fidelity. While the remarkable fidelity of ABE has implications for a wide range of applications, the occurrence of rare aberrant C-to-T conversions at specific target sites needs to be addressed.</jats:p>",
+    "type": "journal-article",
+    "url": "https://doi.org/10.1038/s42003-019-0745-3",
+    "keywords": [],
+    "score": 0.4725,
+    "tier": "background",
+    "rationale": "matches the research object but not the method; topical look-alike: object:0.757 (abe, adenine, cytosine); condition:0.186 (off-target)",
+    "facets": {
+      "f1": 0.757,
+      "f2": 0.0,
+      "f3": 0.186
+    },
+    "evidence": [
+      {
+        "file": "crossref_response.json",
+        "locator": "$.message.items[0]",
+        "sha256": "a104df65ad329f61a4f0ff1f1510db007782f49108d1655f9f539a27737a6f4a"
+      }
+    ]
+  },
+  {
+    "rank": 5,
+    "doi": "10.1016/j.omtn.2022.07.026",
+    "title": "Engineering an adenine base editor in human embryonic stem cells with minimal DNA and RNA off-target activities",
+    "authors": [
+      "Zhenwu Zhang",
+      "Wanyu Tao",
+      "Shisheng Huang",
+      "Wenjun Sun",
+      "Yue Wang",
+      "Wen Jiang",
+      "Xingxu Huang",
+      "Chao-Po Lin"
+    ],
+    "year": 2022,
+    "venue": "Molecular Therapy - Nucleic Acids",
+    "abstract": "",
+    "type": "journal-article",
+    "url": "https://doi.org/10.1016/j.omtn.2022.07.026",
+    "keywords": [],
+    "score": 0.4161,
+    "tier": "related",
+    "rationale": "partial overlap on one facet: object:0.494 (adenine, dna); method:0.202 (engineering); condition:0.398 (off-target, rna)",
+    "facets": {
+      "f1": 0.494,
+      "f2": 0.202,
+      "f3": 0.398
+    },
+    "evidence": [
+      {
+        "file": "crossref_response.json",
+        "locator": "$.message.items[4]",
+        "sha256": "a104df65ad329f61a4f0ff1f1510db007782f49108d1655f9f539a27737a6f4a"
+      }
+    ]
+  }
+]
