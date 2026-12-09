@@ -60,6 +60,24 @@ The official path never calls out. If you are developing against live services:
 - **Paywalls and permissions** - record as an `access` omission. Never infer a
   paper's content from a paywalled landing page.
 
+## Submission preflight (learned the hard way)
+
+The platform validates the Skill's resource files **before** any sandbox run. A
+rejected package never reaches the grader and does not consume a submission, so
+fix and resubmit rather than assuming a zero.
+
+Observed rejections (attempt 152888, 152890, both "not counted"):
+
+| Rejected | Because |
+|---|---|
+| `outputs/.gitignore` | dotfiles are not a supported Skill resource |
+| `outputs/**/candidates_full.jsonl` | `.jsonl` is not a supported Skill resource |
+
+Accepted and used here: `.md`, `.json`, `.py`, `.txt`. Keep the submission tree
+free of dotfiles, `.jsonl`, `.zip`, notebooks and anything else that is not a
+document or a script. Runtime evidence therefore goes out as a **JSON array**
+(`candidates_full.json`), not JSONL.
+
 ## Recovering a broken run
 
 The phases are independent and re-runnable. `extract` re-reads the input,
