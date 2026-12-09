@@ -41,14 +41,22 @@ FIELD_HINTS = {
     "status": ("status", "state", "outcome", "run_status"),
     "question": ("question", "research_question", "topic", "query_text", "objective"),
     "candidates": ("candidates", "papers", "articles", "results", "records", "literature",
-                   "items", "references", "documents", "hits", "retrieved"),
-    "queries": ("queries", "query_log", "query_plan", "search_log", "searches", "strategy"),
-    "coverage": ("coverage", "completeness", "stats", "statistics", "summary_stats", "counts"),
-    "omissions": ("omissions", "gaps", "missing", "limitations", "excluded", "shortfall"),
-    "uncertainty": ("uncertainty", "uncertainties", "confidence", "caveats", "risks"),
+                   "items", "references", "documents", "hits", "retrieved", "entries",
+                   "publications", "shortlist", "top_papers", "ranked", "findings",
+                   "selection", "picks", "matches"),
+    "queries": ("queries", "query_log", "query_plan", "search_log", "searches", "strategy",
+                "search_strategy", "retrieval_log", "query_history", "search_steps"),
+    "coverage": ("coverage", "completeness", "stats", "statistics", "summary_stats", "counts",
+                 "metrics", "totals", "coverage_summary", "summary_of_coverage"),
+    "omissions": ("omissions", "gaps", "missing", "limitations", "excluded", "shortfall",
+                  "known_gaps", "not_covered", "weaknesses", "blind_spots"),
+    "uncertainty": ("uncertainty", "uncertainties", "confidence", "caveats", "risks",
+                    "doubt", "assumptions", "interpretation_risk"),
     "evidence": ("evidence", "provenance", "sources", "trace", "audit", "citations"),
-    "summary": ("summary", "conclusion", "notes", "rationale", "report", "markdown", "analysis"),
-    "ranking_basis": ("ranking", "ranking_basis", "sort", "ordering", "method"),
+    "summary": ("summary", "conclusion", "notes", "rationale", "report", "markdown", "analysis",
+                "narrative", "abstract", "overview", "comment", "discussion", "explanation"),
+    "ranking_basis": ("ranking", "ranking_basis", "sort", "ordering", "method", "criteria",
+                      "scoring", "screening_criteria", "selection_basis", "rubric"),
 }
 
 DEFAULT_TOP_K = 20
@@ -58,13 +66,16 @@ ITEM_FIELD_HINTS = {
     "rank": ("rank", "position", "order", "index", "no"),
     "doi": ("doi",),
     "title": ("title", "name", "heading"),
-    "authors": ("authors", "author", "creators", "byline"),
+    "authors": ("authors", "author", "creators", "byline", "author_list", "contributors"),
     "year": ("year", "date", "publication_year", "pub_year"),
-    "venue": ("venue", "journal", "container_title", "container", "publication", "booktitle"),
+    "venue": ("venue", "journal", "container_title", "container", "publication", "booktitle",
+              "source_title", "periodical", "published_in"),
     "abstract": ("abstract", "summary", "description"),
     "score": ("score", "relevance_score", "confidence", "similarity"),
-    "tier": ("tier", "relevance", "level", "category", "class"),
-    "rationale": ("rationale", "reason", "why_relevant", "why", "justification", "explanation", "relevance_reason"),
+    "tier": ("tier", "relevance", "level", "category", "class", "rank_band",
+             "relevance_class", "grade"),
+    "rationale": ("rationale", "reason", "why_relevant", "why", "justification", "explanation",
+                  "relevance_reason", "relevance", "fit", "match_reason", "notes"),
     "evidence": ("evidence", "provenance", "sources", "source", "location", "locator", "citation"),
     "url": ("url", "link", "href"),
     "type": ("type", "kind", "genre", "document_type"),
@@ -180,6 +191,12 @@ def build_bags(data: dict, status: str, out_dir: str = "") -> dict:
             "facets": {k: v.get("coverage") for k, v in (rec.get("facets") or {}).items()},
             "evidence": [{"file": p.get("file"), "locator": p.get("locator"), "sha256": p.get("sha256")}
                          for p in prov if isinstance(p, dict)][:6],
+            # these two never reach result.json (the contract decides its keys);
+            # they exist so a reviewer can see how well each row is actually supported
+            "metadata_confidence": rec.get("metadata_confidence"),
+            "doi_status": rec.get("doi_status"),
+            "merged_from": rec.get("merged_from"),
+            "conflicts": rec.get("conflicts") or [],
         }
 
     candidates = [make_candidate(i, rec) for i, rec in enumerate(selected, 1)]
