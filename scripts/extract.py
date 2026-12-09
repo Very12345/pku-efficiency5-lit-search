@@ -223,11 +223,14 @@ def main() -> None:
     if not os.path.isfile(probe_path):
         C.fail(C.EXIT_NODATA, "probe.json missing", "run scripts/probe.py first")
     probe = C.read_json(probe_path)
+    input_dir = args.input if os.path.isdir(args.input) else probe.get("input_dir", args.input)
+    if input_dir != args.input:
+        C.eprint(f"  note: {args.input} not found; using {input_dir} from probe.json")
 
     all_records, unreadable, per_file = [], [], {}
     for entry in probe["files"]:
         rel = entry["path"]
-        recs, err = load_file(args.input, rel)
+        recs, err = load_file(input_dir, rel)
         per_file[rel] = {"records": len(recs), "error": err}
         if err:
             unreadable.append({"file": rel, "reason": err})

@@ -172,7 +172,9 @@ def main() -> None:
     args = ap.parse_args()
 
     work = C.ensure_dir(args.work)
-    input_dir = args.input
+    input_dir = C.resolve_input_dir(args.input)
+    if input_dir != args.input:
+        C.eprint(f"  note: {args.input} not found; using {input_dir}")
     if not os.path.isdir(input_dir):
         C.fail(C.EXIT_NODATA, f"input directory not found: {input_dir}",
                "pass --input pointing at the directory that holds case.json")

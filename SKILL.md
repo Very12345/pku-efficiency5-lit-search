@@ -14,9 +14,15 @@ Answers one question: **given a research question and the material in the run
 directory, which papers are relevant, in what order, and how does a reviewer
 check each claim?**
 
-The scripts do the mechanical work (parse, merge, score, render). You do the
-judgement that mechanics cannot: reading the question correctly, choosing the
-research wording the literature actually uses, and grading borderline papers.
+Every phase runs through its script. The scripts are not an optional helper you
+may skip when the corpus looks small: they are what produces the provenance
+trail and the deterministic ranking the review depends on. If you are about to
+write your own parsing snippet, import a spreadsheet, or eyeball the records,
+that is a bug - run the phase script instead.
+
+What is genuinely yours is the judgement a script cannot make: reading the
+question correctly, choosing the research wording the literature actually uses,
+and grading the borderline papers.
 
 ## Hard rules
 
@@ -42,11 +48,21 @@ research wording the literature actually uses, and grading borderline papers.
 | `/app/work` | scratch; intermediate evidence you may keep |
 | `/app/output/result.json` | the deliverable |
 
-Run everything from the skill root. Defaults already point at the official
-paths, so the commands below need no arguments.
+Run everything from the skill root. On the official layout the defaults already
+point at `/input`, `/app/work` and `/app/output`, so the commands below need no
+arguments.
 
-Commands below say `python3`; if the image only has `python`, use that name
-instead - the scripts are written for 3.9 or newer either way.
+Two environment checks before you start, once:
+
+```bash
+python3 -V || python -V          # use whichever name exists; scripts need 3.9+
+ls /input 2>/dev/null | head      # if this fails you are not on the official layout
+```
+
+If `/input` does not exist (a local run, or a Windows dev box), pass the paths
+explicitly with `--input`, `--work` and `--out`; the scripts fail with exit 3 and
+a message rather than silently reading nothing. Having to pass paths is not a
+reason to do the phase by hand.
 
 ## Pipeline
 
@@ -87,8 +103,7 @@ Writes `plan.json` with facets split into `object` / `method` / `condition` and
 terms translated through a small built-in glossary. The draft is mechanical and
 partly wrong - that is expected.
 
-**Now edit `plan.json` yourself.** This is the highest-value step in the whole
-skill:
+**Now edit `plan.json` yourself.** This is the step the script cannot do:
 
 - Read the research question in its original language. If the literature is in
   another language (a Chinese question over English records is the normal case),

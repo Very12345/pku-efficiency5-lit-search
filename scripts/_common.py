@@ -125,6 +125,25 @@ def read_jsonl(path: str):
     return out
 
 
+def resolve_input_dir(given: str) -> str:
+    """Use the given directory when it exists, else look for an obvious local one.
+
+    The official layout always has the directory, so this only helps local runs;
+    it never guesses across unrelated locations.
+    """
+    def looks_like_case(directory: str) -> bool:
+        return (os.path.isfile(os.path.join(directory, "case.json"))
+                or os.path.isfile(os.path.join(directory, "task.md")))
+
+    if os.path.isdir(given) and looks_like_case(given):
+        return given
+    for candidate in ("input", os.path.join("..", "input"), "."):
+        if os.path.isdir(candidate) and looks_like_case(candidate):
+            return os.path.abspath(candidate)
+    # Accept the given directory even without markers, but say so upstream.
+    return given
+
+
 def walk_files(root: str, max_files: int = 400) -> list:
     """Relative POSIX-style paths of readable-looking files under root."""
     found = []
