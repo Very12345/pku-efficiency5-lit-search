@@ -45,6 +45,9 @@ research wording the literature actually uses, and grading borderline papers.
 Run everything from the skill root. Defaults already point at the official
 paths, so the commands below need no arguments.
 
+Commands below say `python3`; if the image only has `python`, use that name
+instead - the scripts are written for 3.9 or newer either way.
+
 ## Pipeline
 
 Run these in order. Each step prints one `OK`/`WARN`/`FAIL` line to stderr and a

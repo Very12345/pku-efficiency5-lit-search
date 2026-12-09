@@ -38,11 +38,10 @@ def provenance_for(input_dir: str, rel: str) -> dict:
     return {"file": rel, "sha256": digest, "extracted_at": C.now_iso()}
 
 
-def records_from_pdf(path: str) -> tuple:
-    """Extract PDF text only when a real extractor exists; never guess content."""
+def _pdf_text_via_binary(path: str) -> tuple:
     exe = shutil.which("pdftotext")
     if not exe:
-        return None, "no pdftotext available in this environment"
+        return None, "pdftotext not on PATH"
     try:
         proc = subprocess.run([exe, "-q", "-l", "8", path, "-"],
                               capture_output=True, timeout=90)
@@ -51,6 +50,41 @@ def records_from_pdf(path: str) -> tuple:
     if proc.returncode != 0:
         return None, f"pdftotext exit {proc.returncode}"
     return proc.stdout.decode("utf-8", errors="replace")[:PDF_TEXT_LIMIT], None
+
+
+def _pdf_text_via_python(path: str) -> tuple:
+    """Fall back to whichever PDF reader the image happens to ship."""
+    for module_name in ("pypdf", "PyPDF2", "fitz", "pdfminer.high_level"):
+        try:
+            module = __import__(module_name, fromlist=["_"])
+        except Exception:  # noqa: BLE001 - absent readers are normal
+            continue
+        try:
+            if module_name == "fitz":
+                doc = module.open(path)
+                text = "\n".join(page.get_text() for page in doc[:8])
+                doc.close()
+            elif module_name == "pdfminer.high_level":
+                text = module.extract_text(path, maxpages=8)
+            else:
+                reader = module.PdfReader(path)
+                text = "\n".join((page.extract_text() or "") for page in reader.pages[:8])
+            if text and text.strip():
+                return text[:PDF_TEXT_LIMIT], None
+        except Exception as exc:  # noqa: BLE001
+            return None, f"{module_name} failed: {exc}"
+    return None, "no PDF text extractor available"
+
+
+def records_from_pdf(path: str) -> tuple:
+    """Extract PDF text with whatever real extractor exists; never guess content."""
+    reasons = []
+    for backend in (_pdf_text_via_binary, _pdf_text_via_python):
+        text, reason = backend(path)
+        if text:
+            return text, None
+        reasons.append(reason)
+    return None, " | ".join(reasons)
 
 
 def records_from_pdf_text(text: str, prov: dict) -> list:
