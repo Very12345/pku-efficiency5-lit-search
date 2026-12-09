@@ -62,9 +62,10 @@ ls /input 2>/dev/null | head      # if this fails you are not on the official la
 ```
 
 If `/input` does not exist (a local run, or a Windows dev box), pass the paths
-explicitly with `--input`, `--work` and `--out`; the scripts fail with exit 3 and
-a message rather than silently reading nothing. Having to pass paths is not a
-reason to do the phase by hand.
+explicitly: every phase accepts `--input` and `--work`, and only `emit.py` takes
+`--out` (the deliverable). Without them the scripts exit 3 with a message rather
+than silently reading nothing. Having to pass paths is not a reason to do the
+phase by hand.
 
 ## Pipeline
 
