@@ -276,7 +276,9 @@ def norm_authors(value) -> list:
 TITLE_KEYS = ("title", "titles", "display_name", "article-title", "dc:title", "name",
               "article_title", "document_title", "title_primary", "paper_title")
 DOI_KEYS = ("doi", "DOI", "Doi", "identifier_doi")
-YEAR_KEYS = ("year", "issued", "published", "publication_year", "pub_year", "date", "published-print", "published-online", "created")
+YEAR_KEYS = ("year", "issued", "published", "publication_year", "pub_year", "pubYear",
+             "publicationyear", "yearOfPublication", "date", "published-print",
+             "published-online", "created")
 AUTH_KEYS = ("author", "authors", "authorString", "creator", "creators", "contributors")
 VENUE_KEYS = ("container-title", "journal", "venue", "journal_title", "journalTitle",
               "container_title", "journal_name", "source", "booktitle", "periodical")
@@ -334,6 +336,14 @@ def to_record(obj: dict, provenance: dict) -> dict | None:
         venue = norm_text(venue_raw.get("title") or venue_raw.get("name") or "")
     else:
         venue = norm_text(venue_raw or "")
+    if not venue:
+        # Europe PMC keeps the journal one level down
+        info = obj.get("journalInfo") or {}
+        inner = info.get("journal") if isinstance(info, dict) else None
+        if isinstance(inner, dict):
+            venue = norm_text(inner.get("title") or inner.get("medlineAbbreviation") or "")
+        elif isinstance(info, dict):
+            venue = norm_text(info.get("journalIssueId") if isinstance(info.get("journalIssueId"), str) else "")
     abstract = norm_text(_pick(obj, ABS_KEYS) or "")
     if abstract.lower().startswith(("abstract", "summary")):
         abstract = abstract.split(":", 1)[-1].strip() if ":" in abstract[:20] else abstract
@@ -349,7 +359,8 @@ def to_record(obj: dict, provenance: dict) -> dict | None:
         "type": norm_text(_pick(obj, ("type", "pubType", "publication_type", "genre")) or ""),
         "url": norm_text(_pick(obj, ("url", "link", "URL", "id")) or ""),
         "citations": to_int(_pick(obj, ("is-referenced-by-count", "citation_count",
-                                        "cited_by_count", "citedby-count", "times_cited"))),
+                                        "cited_by_count", "citedby-count", "times_cited",
+                                        "citedByCount"))),
         "provenance": provenance,
     }
     rec["keywords"] = [k for k in rec["keywords"] if k]
