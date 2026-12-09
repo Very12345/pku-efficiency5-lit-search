@@ -36,11 +36,13 @@ in rank order. What matters is the grading, not the count:
 | rank | tier | what the tier says |
 |---|---|---|
 | 1 | `core` | covers the research object **and** the method |
-| 2 | `related` | partial overlap on one facet only |
+| 2 | `core` | a survey: object and condition covered, and the method-mismatch rule is waived for reviews |
 | 3 | `background` | *"matches the research object but not the method; topical look-alike"* |
 
-Row 3 is the trap: its title repeats "link prediction" and "relation", but the
-record studies gel electrophoresis. Keyword relevance would put it in the list
+Row 3 is the trap: its title repeats "link prediction" and "relation", its
+abstract even contains the words "machine learning" - inside the sentence *"no
+machine learning and no knowledge graph"*. The negation check is what keeps it
+out of the core list. Keyword relevance would put it in the list
 without comment; this skill keeps it and labels why it does not belong.
 
 `result.json` is trimmed to the declared contract:
@@ -52,7 +54,7 @@ without comment; this skill keeps it and labels why it does not belong.
   "research_question": "How is machine learning used to predict link directions in knowledge graphs?",
   "ranked_papers": [
     {"rank_position": 1, "relevance_tier": "core"},
-    {"rank_position": 2, "relevance_tier": "related"},
+    {"rank_position": 2, "relevance_tier": "core"},
     {"rank_position": 3, "relevance_tier": "background",
      "why_relevant": "matches the research object but not the method; topical look-alike: ..."}
   ],

@@ -72,7 +72,7 @@
         {
           "facet": "f2",
           "role": "method",
-          "rate": 0.0
+          "rate": 0.333
         },
         {
           "facet": "f3",
@@ -213,5 +213,5 @@
       "executed": true
     }
   ],
-  "query_plan_source": "dev/tmp/gen-01\\plan.json"
+  "query_plan_source": "dev/tmp/r2-ex\\plan.json"
 }

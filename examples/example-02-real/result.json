@@ -10,7 +10,7 @@
       "publication_year": 2021,
       "journal": "Nature Communications",
       "relevance_tier": "core",
-      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (abe, cytosine, dna); method:1.0 (engineered, engineering, structure-guided); condition:1.0 (minimized, off-targeting, reduce)"
+      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (base editor, base editors, abe); method:1.0 (engineered, engineering, structure-guided); condition:1.0 (minimized, off-targeting, reduce)"
     },
     {
       "rank_position": 2,
@@ -19,7 +19,7 @@
       "publication_year": 2019,
       "journal": "bioRxiv",
       "relevance_tier": "core",
-      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (cbe, crispr, abe); method:0.662 (engineering, structure-guided); condition:1.0 (reduced, rna, off-target)"
+      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (cbe, crispr, base editor); method:0.662 (engineering, structure-guided); condition:1.0 (reduced, rna, off-target)"
     },
     {
       "rank_position": 3,
@@ -28,7 +28,7 @@
       "publication_year": 2020,
       "journal": "Research Square",
       "relevance_tier": "core",
-      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (abe, cytosine, dna); method:0.732 (engineered, structure-guided); condition:1.0 (minimized, off-targeting, reduce)"
+      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (base editor, base editors, abe); method:0.732 (engineered, structure-guided); condition:1.0 (minimized, off-targeting, reduce)"
     },
     {
       "rank_position": 4,
@@ -37,7 +37,7 @@
       "publication_year": 2022,
       "journal": "Molecular Therapy - Nucleic Acids",
       "relevance_tier": "core",
-      "why_relevant": "covers the research object and at least one of method/condition: object:0.718 (dna, adenine); method:0.331 (engineering); condition:0.652 (rna, off-target)"
+      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (base editor, dna, adenine); method:0.331 (engineering); condition:0.652 (rna, off-target)"
     },
     {
       "rank_position": 5,
@@ -46,7 +46,7 @@
       "publication_year": 2020,
       "journal": "Communications Biology",
       "relevance_tier": "background",
-      "why_relevant": "matches the research object but not the method; topical look-alike: object:1.0 (abe, cytosine, adenine); condition:0.304 (off-target)"
+      "why_relevant": "matches the research object but not the method; topical look-alike: object:1.0 (base editors, abe, cytosine); condition:0.304 (off-target)"
     }
   ],
   "known_gaps": [

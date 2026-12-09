@@ -108,22 +108,58 @@ def idf_table(records: list, terms: set) -> dict:
     return {t: math.log(1 + n / (1 + df[t])) for t in terms}
 
 
+def term_potential(term: str, idf: dict) -> float:
+    """How much a facet term can contribute: the mean idf of its words."""
+    parts = C.tokenize(term)
+    if not parts:
+        return 0.0
+    return sum(idf.get(part, 1.0) for part in parts) / len(parts)
+
+
+NEGATORS = ("no", "not", "without", "neither", "nor", "non", "absence of", "lack of",
+            "非", "不", "无", "未")
+
+
+def is_negated(text: str, term: str) -> bool:
+    """'no machine learning' is not a machine-learning paper.
+
+    A negated mention still puts the words in the text, so a purely lexical matcher
+    counts it. This checks a short window before the term for a negator.
+    """
+    if not text or not term:
+        return False
+    low = text.lower()
+    ascii_neg = [n for n in NEGATORS if n.isascii()]
+    cjk_neg = [n for n in NEGATORS if not n.isascii()]
+    alternation = "|".join(re.escape(n) for n in ascii_neg + cjk_neg)
+    window = r"(?:\s+\w+[\s,]+){0,3}?\s*"
+    pattern = r"(?<![a-z])(?:" + alternation + r")" + window + re.escape(term.lower())
+    return re.search(pattern, low) is not None
+
+
+def term_matched(term: str, bag: set) -> bool:
+    """A facet term may be a phrase; it counts when every word of it is present."""
+    parts = C.tokenize(term)
+    return bool(parts) and all(part in bag for part in parts)
+
+
 def coverage_for(rec: dict, facets: list, idf: dict) -> tuple:
-    bag = C.content_terms(" ".join(filter(None, [rec.get("title", ""), rec.get("abstract", ""),
-                                                 " ".join(rec.get("keywords") or [])])))
+    text = " ".join(filter(None, [rec.get("title", ""), rec.get("abstract", ""),
+                                  " ".join(rec.get("keywords") or [])]))
+    bag = C.content_terms(text)
     per_facet, total_w, hit_w = {}, 0.0, 0.0
     for facet in facets:
         # Coverage is measured on the facet's *strongest* terms, not on its whole list:
         # a long list of rare words must not dilute a paper that matches the core term.
-        ordered = sorted(facet["terms"], key=lambda t: -idf.get(t, 1.0))
+        ordered = sorted(facet["terms"], key=lambda t: -term_potential(t, idf))
         # Denominator: three *average* terms of the facet, not the whole list and not
         # the three rarest. The whole list lets a long tail dilute a strong match; the
         # rarest three make a paper that matches the common core term score zero.
-        weights = [idf.get(t, 1.0) for t in ordered]
-        mean_mass = (sum(weights) / len(weights)) if weights else 1.0
+        potentials = [term_potential(t, idf) for t in ordered]
+        mean_mass = (sum(potentials) / len(potentials)) if potentials else 1.0
         wsum = FACET_CORE_TERMS * mean_mass or 1.0
-        hits = [t for t in ordered if t in bag]
-        hit = sum(idf.get(t, 1.0) for t in hits)
+        hits = [t for t in ordered if term_matched(t, bag) and not is_negated(text, t)]
+        hit = sum(term_potential(t, idf) for t in hits)
         # a facet counts as addressed once a paper carries a fair share of its mass
         sat = min(1.0, hit / (FACET_SATURATION * wsum)) if wsum else 0.0
         total_w += FACET_WEIGHTS.get(facet["role"], 0.8) * wsum
