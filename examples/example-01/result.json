@@ -1,0 +1,43 @@
+{
+  "case_id": "example-01-synthetic",
+  "status": "success",
+  "research_question": "How is machine learning used to predict link directions in knowledge graphs?",
+  "ranked_papers": [
+    {
+      "rank_position": 1,
+      "paper_title": "Relational learning for direction-aware link prediction in knowledge graphs",
+      "doi": "10.5555/example.001",
+      "publication_year": 2020,
+      "relevance_tier": "core",
+      "why_relevant": "covers the research object and at least one of method/condition: object:1.0 (link, links, relational); method:0.389 (model); condition:0.93 (direction, direction-aware)"
+    },
+    {
+      "rank_position": 2,
+      "paper_title": "Direction-aware link prediction: a survey",
+      "doi": "10.5555/example.002",
+      "publication_year": 2021,
+      "relevance_tier": "related",
+      "why_relevant": "partial overlap on one facet: object:0.25 (link); condition:0.401 (direction-aware)"
+    },
+    {
+      "rank_position": 3,
+      "paper_title": "Link prediction without semantic relation types",
+      "doi": "10.5555/example.003",
+      "publication_year": 2019,
+      "relevance_tier": "background",
+      "why_relevant": "matches the research object but not the method; topical look-alike: object:0.659 (link, relation)"
+    }
+  ],
+  "known_gaps": [
+    {
+      "kind": "coverage",
+      "statement": "facet coverage stayed low for f2, f3",
+      "impact": "the evidence base may not address every part of the question equally"
+    },
+    {
+      "kind": "scope",
+      "statement": "results are limited to the material present in the official input directory; no live database coverage was attempted",
+      "impact": "recall is bounded by the supplied corpus, not by the literature"
+    }
+  ]
+}

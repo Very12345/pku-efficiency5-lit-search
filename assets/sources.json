@@ -1,0 +1,152 @@
+{
+  "version": "1.0.0",
+  "verified_at": "2026-12-10",
+  "note": "Reachability was measured from a development machine, not from the evaluation container. The official skill path never calls these services; this registry documents what the supplied evidence stands in for and what a local development run could reach.",
+  "sources": [
+    {
+      "id": "crossref",
+      "name": "Crossref REST API",
+      "disciplines": ["general", "chemistry", "materials", "earth", "social"],
+      "endpoint": "https://api.crossref.org/works",
+      "query_style": "query.bibliographic, query.title, filters",
+      "auth": "none",
+      "polite_pool": "add mailto=<email>",
+      "rate_limit": "polite: 3 req/s, 3 concurrent for list queries; public: 1 req/s",
+      "metadata_quality": 5,
+      "supports": ["search", "lookup_doi", "references"],
+      "caveats": "abstracts usually absent; supplementary DOIs end in .s001/.s002 and must be filtered"
+    },
+    {
+      "id": "europepmc",
+      "name": "Europe PMC",
+      "disciplines": ["biomedicine", "life-sciences"],
+      "endpoint": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+      "query_style": "free text + field prefixes",
+      "auth": "none",
+      "rate_limit": "not published; observed ~3s per query",
+      "metadata_quality": 5,
+      "supports": ["search", "lookup_doi", "references", "citations"],
+      "caveats": "http endpoint times out; use https"
+    },
+    {
+      "id": "pubmed",
+      "name": "PubMed E-utilities",
+      "disciplines": ["biomedicine"],
+      "endpoint": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/",
+      "query_style": "esearch term syntax, then esummary/efetch",
+      "auth": "none (api_key raises the limit)",
+      "rate_limit": "3 req/s without key",
+      "metadata_quality": 5,
+      "supports": ["search", "lookup_doi"],
+      "caveats": "two-step: ids first, then summaries"
+    },
+    {
+      "id": "arxiv",
+      "name": "arXiv API",
+      "disciplines": ["physics", "cs", "math", "quant-bio"],
+      "endpoint": "https://export.arxiv.org/api/query",
+      "query_style": "search_query=all:.../ti:...",
+      "auth": "none",
+      "rate_limit": "~1 req/3s requested by policy",
+      "metadata_quality": 3,
+      "supports": ["search"],
+      "caveats": "preprints only; http returns 301, use https"
+    },
+    {
+      "id": "doaj",
+      "name": "DOAJ",
+      "disciplines": ["open-access journals", "humanities"],
+      "endpoint": "https://doaj.org/api/search/articles/",
+      "query_style": "path-style query",
+      "auth": "none",
+      "rate_limit": "not published",
+      "metadata_quality": 4,
+      "supports": ["search"],
+      "caveats": "open-access only; v3 endpoint shape differs from v2"
+    },
+    {
+      "id": "eric",
+      "name": "ERIC",
+      "disciplines": ["education"],
+      "endpoint": "https://api.ies.ed.gov/eric/",
+      "query_style": "search=<terms>, format=json",
+      "auth": "none",
+      "rate_limit": "not published",
+      "metadata_quality": 4,
+      "supports": ["search"],
+      "caveats": "education and social sciences only"
+    },
+    {
+      "id": "openaire",
+      "name": "OpenAIRE",
+      "disciplines": ["eu repositories", "multidisciplinary"],
+      "endpoint": "https://api.openaire.eu/search/publications",
+      "query_style": "title=/author= parameters",
+      "auth": "none",
+      "rate_limit": "not published",
+      "metadata_quality": 3,
+      "supports": ["search"],
+      "caveats": "XML by default; duplicate-heavy"
+    },
+    {
+      "id": "datacite",
+      "name": "DataCite",
+      "disciplines": ["datasets", "software", "multidisciplinary"],
+      "endpoint": "https://api.datacite.org/dois",
+      "query_style": "query=..., page[size]=",
+      "auth": "none",
+      "rate_limit": "not published",
+      "metadata_quality": 4,
+      "supports": ["search", "lookup_doi"],
+      "caveats": "research objects, not papers"
+    },
+    {
+      "id": "biorxiv",
+      "name": "bioRxiv / medRxiv",
+      "disciplines": ["life-sciences"],
+      "endpoint": "https://api.biorxiv.org/details/",
+      "query_style": "per-DOI details; date-range listing",
+      "auth": "none",
+      "rate_limit": "not published",
+      "metadata_quality": 3,
+      "supports": ["lookup_doi"],
+      "caveats": "no keyword search endpoint"
+    },
+    {
+      "id": "openalex",
+      "name": "OpenAlex",
+      "disciplines": ["general"],
+      "endpoint": "https://api.openalex.org/works",
+      "query_style": "search=, filter=",
+      "auth": "api_key required at any real scale",
+      "rate_limit": "budget-based; keyless callers share a per-IP budget",
+      "metadata_quality": 5,
+      "supports": ["search", "lookup_doi", "references", "citations"],
+      "caveats": "observed 429 'insufficient budget' without a key; treat as unavailable, not as zero results"
+    },
+    {
+      "id": "semanticscholar",
+      "name": "Semantic Scholar Graph API",
+      "disciplines": ["general", "cs"],
+      "endpoint": "https://api.semanticscholar.org/graph/v1/paper/search",
+      "query_style": "query=, fields=",
+      "auth": "key recommended",
+      "rate_limit": "unauthenticated pool heavily throttled",
+      "metadata_quality": 4,
+      "supports": ["search", "lookup_doi", "references", "citations"],
+      "caveats": "observed 429 without a key"
+    },
+    {
+      "id": "dblp",
+      "name": "dblp",
+      "disciplines": ["computer-science"],
+      "endpoint": "https://dblp.org/search/publ/api",
+      "query_style": "q=, format=json, h=",
+      "auth": "none",
+      "rate_limit": "bot challenge on some IPs",
+      "metadata_quality": 4,
+      "supports": ["search"],
+      "caveats": "returned an HTML bot check (202) during verification"
+    }
+  ]
+}

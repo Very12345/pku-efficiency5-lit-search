@@ -1,0 +1,28 @@
+{
+ "case_id": "example-01-synthetic",
+ "research_question": "How is machine learning used to predict link directions in knowledge graphs?",
+ "constraints": {
+  "year_from": 2018,
+  "top_k": 3
+ },
+ "output_contract": {
+  "properties": {
+   "case_id": {},
+   "status": {},
+   "research_question": {},
+   "ranked_papers": {
+    "items": {
+     "properties": {
+      "rank_position": {},
+      "paper_title": {},
+      "doi": {},
+      "publication_year": {},
+      "relevance_tier": {},
+      "why_relevant": {}
+     }
+    }
+   },
+   "known_gaps": {}
+  }
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "message": {
+  "items": [
+   {
+    "DOI": "10.5555/example.001",
+    "title": "Relational learning for direction-aware link prediction in knowledge graphs",
+    "author": [
+     {
+      "given": "A",
+      "family": "Lee"
+     }
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2020
+      ]
+     ]
+    },
+    "container-title": [
+     "Journal of Example Studies"
+    ],
+    "type": "journal-article",
+    "is-referenced-by-count": 42,
+    "abstract": "A relational machine learning model predicts the direction as well as the existence of links in a knowledge graph."
+   },
+   {
+    "DOI": "10.5555/example.002",
+    "title": "Direction-aware link prediction: a survey",
+    "author": [
+     {
+      "given": "B",
+      "family": "Okafor"
+     }
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2021
+      ]
+     ]
+    },
+    "container-title": [
+     "Example Reviews"
+    ],
+    "type": "review",
+    "is-referenced-by-count": 18,
+    "abstract": "Surveys evaluation protocols for direction-aware link prediction."
+   },
+   {
+    "DOI": "10.5555/example.003",
+    "title": "Link prediction without semantic relation types",
+    "author": [
+     {
+      "given": "C",
+      "family": "Ramos"
+     }
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2019
+      ]
+     ]
+    },
+    "container-title": [
+     "Example Letters"
+    ],
+    "type": "journal-article",
+    "is-referenced-by-count": 9,
+    "abstract": "Gel electrophoresis protocol for protein binding; no machine learning and no knowledge graph."
+   }
+  ]
+ }
+}

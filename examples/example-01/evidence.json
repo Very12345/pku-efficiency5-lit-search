@@ -1,0 +1,153 @@
+{
+  "case_id": "example-01-synthetic",
+  "status": "success",
+  "contract": {
+    "present": true,
+    "kind": "json_schema",
+    "fields": [
+      "case_id",
+      "status",
+      "research_question",
+      "ranked_papers",
+      "known_gaps"
+    ]
+  },
+  "resolution": [
+    {
+      "field": "case_id",
+      "resolved_to": "case_id",
+      "reason": "matched by field-name heuristic"
+    },
+    {
+      "field": "status",
+      "resolved_to": "status",
+      "reason": "matched by field-name heuristic"
+    },
+    {
+      "field": "research_question",
+      "resolved_to": "question",
+      "reason": "matched by field-name heuristic"
+    },
+    {
+      "field": "ranked_papers",
+      "resolved_to": "candidates",
+      "reason": "matched by field-name heuristic"
+    },
+    {
+      "field": "known_gaps",
+      "resolved_to": "omissions",
+      "reason": "matched by field-name heuristic"
+    }
+  ],
+  "coverage": {
+    "records_harvested": 3,
+    "records_ranked": 3,
+    "candidates_returned": 3,
+    "files_seen": 2,
+    "unreadable_files": [],
+    "sources": [
+      "archived_response.json"
+    ],
+    "mode": "local",
+    "supplement": {
+      "triggered": true,
+      "gaps": [
+        {
+          "facet": "f2",
+          "role": "method",
+          "rate": 0.0
+        },
+        {
+          "facet": "f3",
+          "role": "condition",
+          "rate": 0.333
+        }
+      ],
+      "terms": [
+        "prediction",
+        "direction-aware"
+      ],
+      "promoted": 0,
+      "notes": [
+        "one supplementary pass only; mined terms come from the corpus itself and are not treated as user intent"
+      ],
+      "promoted_keys": []
+    }
+  },
+  "omissions": [
+    {
+      "kind": "coverage",
+      "statement": "facet coverage stayed low for f2, f3",
+      "impact": "the evidence base may not address every part of the question equally"
+    },
+    {
+      "kind": "scope",
+      "statement": "results are limited to the material present in the official input directory; no live database coverage was attempted",
+      "impact": "recall is bounded by the supplied corpus, not by the literature"
+    }
+  ],
+  "uncertainty": [
+    {
+      "aspect": "question_interpretation",
+      "statement": "the research question was read from the case file without clarification"
+    },
+    {
+      "aspect": "relevance_grading",
+      "statement": "facet coverage is a lexical proxy for relevance; borderline papers are graded as background rather than dropped"
+    }
+  ],
+  "ranking_basis": {
+    "formula": "0.55*facet_coverage + 0.15*title_overlap + 0.15*metadata + 0.15*expansion",
+    "facets": [
+      {
+        "id": "f1",
+        "role": "object",
+        "label": "knowledge graph links",
+        "terms": [
+          "knowledge graph",
+          "link",
+          "link prediction",
+          "links",
+          "relation",
+          "relational",
+          "relations"
+        ],
+        "required": true
+      },
+      {
+        "id": "f2",
+        "role": "method",
+        "label": "machine learning model",
+        "terms": [
+          "deep learning",
+          "embedding",
+          "machine learning",
+          "model",
+          "models",
+          "relational learning"
+        ],
+        "required": true
+      },
+      {
+        "id": "f3",
+        "role": "condition",
+        "label": "direction of the relation",
+        "terms": [
+          "asymmetric",
+          "directed",
+          "direction",
+          "direction-aware",
+          "semantic relation"
+        ],
+        "required": true
+      }
+    ],
+    "tiers": {
+      "core": "object + (method|condition) coverage >= 0.5, overall >= 0.45",
+      "important": "object coverage, overall >= 0.30",
+      "related": "partial overlap",
+      "background": "weak overlap, retained for context"
+    }
+  },
+  "query_plan": []
+}

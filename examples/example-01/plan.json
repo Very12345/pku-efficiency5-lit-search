@@ -1,0 +1,100 @@
+{
+ "skill_version": "1.0.0",
+ "question": "How is machine learning used to predict link directions in knowledge graphs?",
+ "language_of_question": "en",
+ "facets": [
+  {
+   "id": "f1",
+   "role": "object",
+   "label": "knowledge graph links",
+   "required": true,
+   "terms": [
+    "knowledge graph",
+    "link prediction",
+    "link",
+    "links",
+    "relational",
+    "relation",
+    "relations"
+   ]
+  },
+  {
+   "id": "f2",
+   "role": "method",
+   "label": "machine learning model",
+   "required": true,
+   "terms": [
+    "machine learning",
+    "deep learning",
+    "model",
+    "models",
+    "relational learning",
+    "embedding"
+   ]
+  },
+  {
+   "id": "f3",
+   "role": "condition",
+   "label": "direction of the relation",
+   "required": true,
+   "terms": [
+    "direction",
+    "direction-aware",
+    "directed",
+    "asymmetric",
+    "semantic relation"
+   ]
+  }
+ ],
+ "queries": [
+  {
+   "id": "q1",
+   "facet": "f1",
+   "text": "knowledge graph link prediction link links",
+   "terms": [
+    "knowledge graph",
+    "link prediction",
+    "link",
+    "links",
+    "relational",
+    "relation",
+    "relations"
+   ],
+   "target": "local-corpus",
+   "executed": true
+  },
+  {
+   "id": "q2",
+   "facet": "f2",
+   "text": "machine learning deep learning model models",
+   "terms": [
+    "machine learning",
+    "deep learning",
+    "model",
+    "models",
+    "relational learning",
+    "embedding"
+   ],
+   "target": "local-corpus",
+   "executed": true
+  },
+  {
+   "id": "q3",
+   "facet": "f3",
+   "text": "direction direction-aware directed asymmetric",
+   "terms": [
+    "direction",
+    "direction-aware",
+    "directed",
+    "asymmetric",
+    "semantic relation"
+   ],
+   "target": "local-corpus",
+   "executed": true
+  }
+ ],
+ "draft": false,
+ "model_refinement_required": false,
+ "refinement_guidance": "Add domain synonyms, abbreviations and the English wording the sources actually use. Move terms between facets when the draft mis-tags a role. Keep f* ids stable.",
+ "refined_by": "agent: added domain wording and separated method from object"
+}

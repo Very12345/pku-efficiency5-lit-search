@@ -1,0 +1,188 @@
+---
+name: literature-search
+description: Retrieves and ranks academic literature for a research question using only the evidence supplied in the run directory, keeping per-paper provenance, facet coverage and explicit gaps. Use for 学术文献检索、文献调研、找相关论文、literature search, systematic retrieval, citation-free bibliography building, or when a case asks for ranked candidate papers with a traceable query and screening record. Not for full-text reading, summarising one paper, or writing prose.
+license: MIT
+compatibility: Python 3.9+ standard library only. No network access required or attempted on the official path.
+metadata:
+  author: efficiency-5
+  version: "1.0.0"
+---
+
+# Literature search: find the papers, keep the screening evidence
+
+Answers one question: **given a research question and the material in the run
+directory, which papers are relevant, in what order, and how does a reviewer
+check each claim?**
+
+The scripts do the mechanical work (parse, merge, score, render). You do the
+judgement that mechanics cannot: reading the question correctly, choosing the
+research wording the literature actually uses, and grading borderline papers.
+
+## Hard rules
+
+1. **Evidence comes only from the run directory.** Records, responses and
+   documents that are not in `/input` are not evidence. Do not add papers from
+   memory.
+2. **Never invent bibliographic data.** No DOI, year, venue or author that did
+   not come out of a file. If a field is missing, it stays missing and is
+   reported.
+3. **`result.json` contains only the keys the case allows.** Everything else
+   goes into the separate evidence files the scripts write.
+4. **Report what failed.** Empty results, unreadable files and uncovered facets
+   are part of the answer, not something to paper over.
+5. **No network on the official path.** The scripts never call out. Local
+   development may use the network; the submitted run must not depend on it.
+
+## Inputs
+
+| Path | Meaning |
+|---|---|
+| `/input/case.json` | case id, research question, constraints, `output_contract` |
+| `/input/**` | materials: archived database responses, exported records, PDFs, notes |
+| `/app/work` | scratch; intermediate evidence you may keep |
+| `/app/output/result.json` | the deliverable |
+
+Run everything from the skill root. Defaults already point at the official
+paths, so the commands below need no arguments.
+
+## Pipeline
+
+Run these in order. Each step prints one `OK`/`WARN`/`FAIL` line to stderr and a
+small JSON summary to stdout - read that line, not the whole file.
+
+### P0 - probe
+
+```bash
+python3 scripts/probe.py
+```
+
+Prints `mode` (`local` | `case_only` | `empty`), whether a contract was found,
+its field names, and which material files exist.
+`FAIL`/`mode=empty` → nothing to read. Skip to P4 with `--status failed` and say
+why; do not invent material.
+
+### P1 - harvest
+
+```bash
+python3 scripts/extract.py
+```
+
+Pulls bibliographic records out of every readable file, merges duplicates and
+keeps field conflicts instead of overwriting them. Prints record counts,
+duplicate groups and unreadable files.
+
+`unique_records=0` is a valid outcome. Run P2/P3 anyway and let P4 record the
+empty result.
+
+### P2 - draft the query plan, then refine it (your main job)
+
+```bash
+python3 scripts/build_queries.py
+```
+
+Writes `plan.json` with facets split into `object` / `method` / `condition` and
+terms translated through a small built-in glossary. The draft is mechanical and
+partly wrong - that is expected.
+
+**Now edit `plan.json` yourself.** This is the highest-value step in the whole
+skill:
+
+- Read the research question in its original language. If the literature is in
+  another language (a Chinese question over English records is the normal case),
+  write the terms the sources actually use.
+- Add domain synonyms, abbreviations (e.g. `CBE`, `ABE`) and spelling variants.
+- Fix the role tags: `object` = what is studied, `method` = how it is studied,
+  `condition` = the setting, comparison or outcome constraint.
+- Keep the `f*` ids stable. Drop a facet only if it is genuinely not part of the
+  question.
+
+Then say in one line which facets you rewrote. Do not spend turns re-reading
+the whole file; edit the `terms` arrays and `role` fields.
+
+### P3 - rank
+
+```bash
+python3 scripts/rank.py --top 20 --table
+```
+
+Scores each record on facet coverage, title overlap, metadata completeness and
+citation count, then labels it `core` (covers the object **and** a method or
+condition), `important`, `related`, or `background`.
+
+If a whole facet is missing from the first pass, the ranker automatically makes
+**one** supplementary pass using terms mined from the papers already found, and
+records which papers it promoted. It never loops.
+
+Read the table, not the JSON. If the ordering looks wrong, the usual cause is
+wrong facet terms in `plan.json` - fix the plan and re-run, do not hand-edit the
+ranking.
+
+### P4 - emit
+
+```bash
+python3 scripts/emit.py --out /app/output/result.json --check
+```
+
+Renders `result.json` strictly against the case's `output_contract`. Field names
+are mapped from the contract, including per-item names
+(`paper_title` → title, `publication_year` → year, `why_relevant` → rationale).
+
+`--check` exits `5` when a check fails; read `emit_check.json`. A contract field
+with no matching value is written as `null` and listed in
+`work/contract_resolution.json` - report it, do not guess.
+
+Also written next to the result: `candidates_full.jsonl` and `evidence.json`
+(coverage, omissions, uncertainty, ranking basis, query plan).
+
+### P5 - say what you did
+
+One short paragraph: candidates returned, tiers, which facets stayed thin, which
+files were unreadable, and what you would need to do better. No restating the
+table.
+
+## Judgement you own
+
+| Situation | What you do |
+|---|---|
+| Question in one language, sources in another | Rewrite facet terms in the sources' language (P2). This is the main source of recall |
+| Two papers with near-identical titles | Check DOI and venue. Same title, different DOI and different method = **different papers**; never merge them by title |
+| No DOI but a complete publisher-side record | Keep it. It is `medium` confidence, not junk; say so in `why_relevant` |
+| Same work as preprint and journal version | Keep both records but merge the identity; surface the year/venue conflict in the evidence file |
+| Paper matches the topic but not the method | Leave it `background`. Topical similarity is not relevance |
+| Facet coverage thin for one facet | Say which facet and what it implies for coverage; do not drop the facade to look complete |
+| Contract field you cannot resolve | Leave `null`, record it, report it |
+
+## When to delegate to subagents
+
+Only if your toolset provides them, and only in these two cases:
+
+- more than ~40 candidates need per-paper reading → split by facet, one batch
+  each, same output shape;
+- the case contains several independent sub-questions → one subagent per
+  question.
+
+Never delegate the P2 plan (it needs the whole question in one head), and never
+let a subagent write `result.json`. If subagents are unavailable, run serially -
+the pipeline does not depend on them.
+
+## Context discipline
+
+- Read `references/workflow.md` only when a phase behaves unexpectedly.
+- Read `references/sources.md` only when you must justify why a source was or
+  was not used.
+- Read `references/output-contract.md` when a contract field does not map.
+- `references/troubleshooting.md` for a `FAIL`, an exit code you did not expect,
+  or a rate-limit/paywall question.
+- Never print a whole `records.jsonl` or `ranked.jsonl` into the conversation.
+  Use `--table`, `--top`, or a one-line `python3 -c` summary.
+
+## Exit codes
+
+`0` ok · `2` bad arguments · `3` upstream artefact missing (run the previous
+phase) · `4` nothing readable · `5` contract check failed.
+
+## Worked example
+
+`examples/example-01/` contains a small synthetic input and the result it
+produces. **It is an example, not an official case result.** See
+`examples/example-01/README.md` for the commands and the expected shape.
