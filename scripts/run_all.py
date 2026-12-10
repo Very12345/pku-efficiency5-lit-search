@@ -50,6 +50,9 @@ def main() -> None:
 
     paths = ["--work", args.work]
     if args.finish:
+        code = run("constrain.py", paths, "P2a constrain to the corpus")
+        if code not in (0,):
+            sys.exit(code)
         code = run("rank.py", paths + ["--top", str(args.top), "--table"], "P3 rank")
         if code not in (0,):
             sys.exit(code)

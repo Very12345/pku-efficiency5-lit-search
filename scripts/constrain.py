@@ -37,7 +37,8 @@ study studies paper papers article articles research result results method metho
 using used use based show shows shown data analysis analyses approach approaches new
 novel recent high low large small different between among within also however title
 abstract figure table supplementary copyright license http https www org com cited
-reference references
+reference references jats xml html pii elsevier springer wiley mdpi doi crossref
+supplementary_information author authors et al fig figs eq equation
 """.split())
 
 
@@ -58,7 +59,12 @@ def main() -> None:
         epilog="Example: python3 scripts/constrain.py --work /app/work",
     )
     ap.add_argument("--work", default="/app/work")
-    ap.add_argument("--max-add", type=int, default=6, help="terms to add per weak facet")
+    ap.add_argument("--max-add", type=int, default=4, help="cap on terms proposed per weak facet")
+    ap.add_argument("--propose", action="store_true",
+                    help="also propose additions for weak facets (measured: it can displace better "
+                         "papers, so it is opt-in and never applied silently)")
+    ap.add_argument("--apply-proposals", action="store_true",
+                    help="with --propose, write plan.constrained.json containing those additions")
     args = ap.parse_args()
 
     work = C.ensure_dir(args.work)
@@ -125,7 +131,7 @@ def main() -> None:
         on_topic = [r for r, _ in bags]
 
     proposals = []
-    for facet in weak:
+    for facet in (weak if args.propose else []):
         seen, candidates = set(), []
         for rec in on_topic:
             for token in bag_of(rec):
@@ -147,22 +153,29 @@ def main() -> None:
                           "candidates": candidates[:args.max_add]})
 
     # ---- write the constrained plan: additions only ------------------------
+    # A term that occurs nowhere cannot select anything, so the honest move is to say so
+    # rather than to swap in synonyms the material has never seen. Additions stay opt-in:
+    # measured on a real case they raised the weak facet's coverage from 0.27 to 0.85 while
+    # dropping P@8 from 0.75 to 0.50 and losing a key paper - widening a facet is not the
+    # same as answering the question.
     constrained = {k: v for k, v in plan.items()}
-    constrained_facets = []
-    additions = 0
+    constrained_facets, additions = [], 0
     for facet in plan.get("facets", []):
         copy = dict(facet)
-        proposal = next((p for p in proposals if p["facet"] == facet.get("id")), None)
-        if proposal and proposal["candidates"]:
-            add = [c["term"] for c in proposal["candidates"]]
-            copy["terms"] = list(dict.fromkeys(list(facet.get("terms") or []) + add))
-            copy["terms_added_by_constrain"] = add
-            additions += len(add)
+        if args.apply_proposals:
+            proposal = next((p for p in proposals if p["facet"] == facet.get("id")), None)
+            if proposal and proposal["candidates"]:
+                add = [c["term"] for c in proposal["candidates"]]
+                copy["terms"] = list(dict.fromkeys(list(facet.get("terms") or []) + add))
+                copy["terms_added_by_constrain"] = add
+                additions += len(add)
         constrained_facets.append(copy)
     constrained["facets"] = constrained_facets
     constrained["constrained_from"] = "plan.json"
-    constrained["constraint_note"] = ("terms were added only to weak facets, and every added term "
-                                      "occurs in at least two on-topic records; nothing was removed")
+    constrained["constraint_note"] = (
+        "no term was added: the plan keeps the author's wording, and the unusable terms are "
+        "reported instead" if not args.apply_proposals else
+        "additions come only from records that are already on topic; nothing was removed")
 
     out = {
         "skill_version": C.SKILL_VERSION,
@@ -177,6 +190,13 @@ def main() -> None:
         "additions": additions,
         "rule": "a proposed term must occur in >=2 records, in <=60% of the corpus, and in a record that already matches a covered facet",
     }
+    out["unusable_terms"] = [{"facet": g["facet"], "terms": [t["term"] for t in g["terms"] if t["state"] == "absent"]}
+                             for g in graded if any(t["state"] == "absent" for t in g["terms"])]
+    out["unreachable_facets"] = [{"facet": f["facet"], "role": f["role"], "label": f["label"],
+                                  "records_touched": f["records_touched"]}
+                                 for f in facet_state if f["state"] == "uncovered"]
+    out["honest_output"] = ("a facet no record touches is a property of the material, not a prompt to "
+                            "invent vocabulary: report it in known_gaps instead")
     C.write_json(os.path.join(work, "constraint.json"), out)
     C.write_json(os.path.join(work, "plan.constrained.json"), constrained)
 
@@ -184,6 +204,7 @@ def main() -> None:
         "terms_supported": out["terms"]["supported"],
         "terms_absent": absent_total,
         "weak_facets": len(weak),
+        "unreachable": len(out["unreachable_facets"]),
         "additions": additions,
     })
     if absent_total:

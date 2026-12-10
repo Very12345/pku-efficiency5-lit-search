@@ -55,6 +55,7 @@ edit `plan.json`, `python3 scripts/run_all.py --finish` runs the rest.
 | P1 harvest | `extract.py` | record counts, duplicate groups, unreadable files |
 | P1b stages | `stages.py` - **only if `stage_evidence.present`** | arrival history; skipped otherwise, and it says so |
 | P2 plan | `build_queries.py`, then you edit `plan.json` | facet roles and a lint ratio against the corpus |
+| P2a constrain | `constrain.py` | which of your terms the corpus actually contains, and evidence-backed additions for the weak facets |
 | P3 rank | `rank.py --top 20 --table` | tiers and per-facet coverage |
 | P4 emit | `emit.py --check` | contract checks; exit 5 on failure |
 | P5 verify | `verify.py` | every candidate traced back to a file, hashes intact |
@@ -66,6 +67,12 @@ stdout - read that line, not the whole file.
 
 `build_queries.py` splits the question into `object` / `method` / `condition` and
 translates what a small glossary knows. The draft is mechanical and partly wrong.
+Before ranking, `constrain.py` grades every term against the corpus. A term the records
+never use selects nothing: replace it with wording they do use, or drop it - do not keep
+it because it sounds right. A facet no record touches is a property of the material, so
+it belongs in `known_gaps`, not in a padded term list. The script can propose
+evidence-backed additions for a weak facet (`--propose --apply-proposals`); it is off by
+default because widening a facet is not the same as answering the question.
 Rewrite the terms in the language the records actually use, fix the roles, keep the
 `f*` ids. Its **lint** reports how much of the draft occurs in the corpus: below
 ~0.34 the plan is disjoint, and `rank.py` will refuse to run rather than produce a
