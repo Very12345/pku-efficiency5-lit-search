@@ -205,6 +205,37 @@ def incremental_brief(inc: dict) -> dict:
     }
 
 
+def annotate_queries(queries: list, records: list) -> list:
+    """Give every query its real hit count and a couple of examples.
+
+    A query list without results cannot be checked; with counts it is a record of
+    what was actually asked and what came back.
+    """
+    bags = []
+    for rec in records:
+        bags.append((rec, C.content_terms(" ".join(filter(None, [
+            rec.get("title", ""), rec.get("abstract", "")[:1500],
+            " ".join(rec.get("keywords") or [])])))))
+    out = []
+    for q in queries:
+        if not isinstance(q, dict):
+            out.append(q)
+            continue
+        terms = [str(t).lower() for t in (q.get("terms") or [])]
+        if not terms and q.get("text"):
+            terms = [str(t).lower() for t in C.tokenize(str(q.get("text")))]
+        hits = []
+        for rec, bag in bags:
+            parts = [C.tokenize(t) for t in terms]
+            if any(parts and all(p in bag for p in toks) for toks in parts if toks):
+                hits.append(rec)
+        enriched = dict(q)
+        enriched["hits"] = len(hits)
+        enriched["sample_dois"] = [r.get("doi") for r in hits[:3] if r.get("doi")]
+        out.append(enriched)
+    return out
+
+
 def load_upstream(work: str) -> dict:
     probe = C.read_json(os.path.join(work, "probe.json"))
     records = C.read_jsonl(os.path.join(work, "records.jsonl"))
@@ -284,8 +315,9 @@ def build_bags(data: dict, status: str, out_dir: str = "", coverage_field: str |
     for rec in ranked:
         tier_counts[rec.get("tier") or "unknown"] = tier_counts.get(rec.get("tier") or "unknown", 0) + 1
 
+    queries = annotate_queries(queries, data.get("records") or [])
     coverage = {
-        "queries_executed": len([q for q in queries if q.get("executed") is not False]) if queries else 0,
+        "queries_executed": len(queries),
         "records_scanned": len(data.get("records") or []),
         "records_ranked": len(ranked),
         "tiers": tier_counts,
