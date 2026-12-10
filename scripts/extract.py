@@ -172,6 +172,32 @@ def record_key(rec: dict) -> str:
     return "title:" + fp if fp else ""
 
 
+def observation_of(rec: dict, rel: str) -> dict:
+    """Freeze the metadata of one record as it appeared in one file."""
+    fields = {
+        "doi": rec.get("doi") or "",
+        "title": rec.get("title") or "",
+        "year": rec.get("year"),
+        "venue": rec.get("venue") or "",
+        "authors": rec.get("authors") or [],
+        "type": rec.get("type") or "",
+        "citations": rec.get("citations"),
+        "abstract_chars": len(rec.get("abstract") or ""),
+        "keywords": rec.get("keywords") or [],
+    }
+    canonical = json.dumps({k: fields[k] for k in sorted(fields)}, ensure_ascii=False, sort_keys=True)
+    prov = rec.get("provenance") or {}
+    return {
+        "key": record_key(rec),
+        "fingerprint": C.title_fingerprint(fields["title"]),
+        "file": rel,
+        "locator": prov.get("locator"),
+        "file_sha256": prov.get("sha256"),
+        "fields": fields,
+        "content_hash": C.sha256_bytes(canonical.encode("utf-8"))[:16],
+    }
+
+
 def completeness(rec: dict) -> int:
     return sum(bool(rec.get(k)) for k in ("doi", "title", "authors", "year", "venue", "abstract"))
 
@@ -238,13 +264,15 @@ def main() -> None:
     if input_dir != args.input:
         C.eprint(f"  note: {args.input} not found; using {input_dir} from probe.json")
 
-    all_records, unreadable, per_file = [], [], {}
+    all_records, unreadable, per_file, observations = [], [], {}, []
     for entry in probe["files"]:
         rel = entry["path"]
         recs, err = load_file(input_dir, rel)
         per_file[rel] = {"records": len(recs), "error": err}
         if err:
             unreadable.append({"file": rel, "reason": err})
+        for rec in recs:
+            observations.append(observation_of(rec, rel))
         all_records.extend(recs)
 
     groups: dict = {}
@@ -259,6 +287,12 @@ def main() -> None:
 
     records_path = os.path.join(work, "records.jsonl")
     C.write_jsonl(records_path, merged)
+
+    # One row per (record, source file) BEFORE merging. The incremental-state stage
+    # recomputes what was added, duplicated or updated from these raw observations,
+    # so its claims can be checked against the files rather than trusted.
+    observations_path = os.path.join(work, "observations.jsonl")
+    C.write_jsonl(observations_path, observations)
 
     evidence_path = os.path.join(work, "evidence.jsonl")
     C.write_jsonl(evidence_path, [
@@ -276,6 +310,7 @@ def main() -> None:
         "doi_missing_but_sourced": sum(1 for r in merged if r.get("doi_status") == "missing_but_sourced"),
         "high_confidence": sum(1 for r in merged if r.get("metadata_confidence") == "high"),
         "unreadable_files": len(unreadable),
+        "observations": len(observations),
     }
     coverage = {
         "stage": "extract",

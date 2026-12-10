@@ -334,13 +334,17 @@ def main() -> None:
     scored.sort(key=lambda r: (-r["score"], r.get("title") or ""))
 
     # ---- one gap-driven supplementary pass -----------------------------------
-    window = scored[:max(args.top, 20)]
+    # the window never exceeds the corpus: with 12 records a 20-row window would make
+    # "promoted" structurally impossible and hide whether the pass did anything
+    window_size = min(len(scored), max(args.top, 10))
+    window = scored[:window_size]
     facet_gap = []
     for facet in facets:
         cov = [r["facets"].get(facet["id"], {}).get("coverage", 0.0) for r in window]
-        rate = sum(1 for c in cov if c >= 0.5) / max(len(cov), 1)
+        rate = sum(1 for c in cov if c >= TIER_HIT) / max(len(cov), 1)
         if rate < args.supplement_threshold:
-            facet_gap.append({"facet": facet["id"], "role": facet["role"], "rate": round(rate, 3)})
+            # keep the raw rate: rounding it here made "improved" fire on 0.0003 of noise
+            facet_gap.append({"facet": facet["id"], "role": facet["role"], "rate": rate})
 
     supplement = {"triggered": bool(facet_gap), "gaps": facet_gap, "terms": [],
                   "promoted": 0, "notes": []}
@@ -348,7 +352,7 @@ def main() -> None:
         terms = mine_terms(window, question_terms)
         supplement["terms"] = terms
         if terms:
-            before_top = [r.get("doi") or C.title_fingerprint(r.get("title") or "") for r in scored[:20]]
+            before_top = [r.get("doi") or C.title_fingerprint(r.get("title") or "") for r in scored[:window_size]]
             for rec in scored:
                 bag = C.content_terms(" ".join(filter(None, [rec.get("title", ""), rec.get("abstract", "")])))
                 extra = len(set(terms) & bag) / len(terms)
@@ -360,14 +364,52 @@ def main() -> None:
                     + 0.15 * rec["signals"]["citation"]
                     + 0.20 * extra, 4)
             scored.sort(key=lambda r: (-r["score"], r.get("title") or ""))
-            after_top = [r.get("doi") or C.title_fingerprint(r.get("title") or "") for r in scored[:20]]
+            after_top = [r.get("doi") or C.title_fingerprint(r.get("title") or "") for r in scored[:window_size]]
             promoted = [k for k in after_top if k and k not in before_top]
             supplement["promoted"] = len(promoted)
             supplement["promoted_keys"] = promoted[:10]
+            promoted_records = [r for r in scored
+                                if (r.get("doi") or C.title_fingerprint(r.get("title") or "")) in promoted]
+            # did the second pass actually close the gap it was triggered by?
+            after_window = scored[:window_size]
+            resolved = []
+            for gap in facet_gap:
+                fid = gap["facet"]
+                before_rate = gap["rate"]
+                after_cov = [r["facets"].get(fid, {}).get("coverage", 0.0) for r in after_window]
+                after_rate = sum(1 for c in after_cov if c >= TIER_HIT) / max(len(after_cov), 1)
+                # what the second pass actually did about this gap: the papers it
+                # promoted, and how many of those really cover the missing facet
+                covering = [r for r in promoted_records
+                            if r["facets"].get(fid, {}).get("coverage", 0.0) >= TIER_HIT]
+                resolved.append({
+                    "facet": fid,
+                    "role": gap["role"],
+                    "rate_before": round(before_rate, 3),
+                    "rate_after": round(after_rate, 3),
+                    "promoted_total": len(promoted_records),
+                    "promoted_covering_gap": len(covering),
+                    "promoted_gap_titles": [{"doi": r.get("doi") or "",
+                                             "title": (r.get("title") or "")[:90]}
+                                            for r in covering][:5],
+                    "improved": after_rate > before_rate + 1e-9,
+                    # "closed" means the gap no longer qualifies as one, not merely that
+                    # the number moved: the same threshold that opened it must now fail
+                    "closed": after_rate >= args.supplement_threshold,
+                })
+            supplement["gap_resolution"] = resolved
+            supplement["resolved_any"] = any(r["closed"] for r in resolved)
+            supplement["improved_any"] = any(r["improved"] for r in resolved)
             supplement["notes"].append(
                 "one supplementary pass only; mined terms come from the corpus itself and are not treated as user intent")
         else:
             supplement["notes"].append("no expansion term recurred often enough to justify a second pass")
+            supplement["gap_resolution"] = [
+                {"facet": g["facet"], "role": g["role"], "rate_before": round(g["rate"], 3),
+                 "rate_after": None, "improved": False, "closed": False}
+                for g in facet_gap
+            ]
+            supplement["resolved_any"] = False
 
     ranked_path = os.path.join(work, "ranked.jsonl")
     C.write_jsonl(ranked_path, scored)

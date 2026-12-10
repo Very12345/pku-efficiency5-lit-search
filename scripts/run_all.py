@@ -3,8 +3,8 @@
 
 Two invocations replace five:
 
-  run_all.py            P0 probe -> P1 harvest -> P2 draft the plan, then stop
-                        so you can edit plan.json
+  run_all.py            P0 probe -> P1 harvest -> P1b incremental state -> P2 draft
+                        the plan, then stop so you can edit plan.json
   run_all.py --finish   P3 rank -> P4 emit, using the plan you edited
 
 Every phase still runs as its own script, so a failure is attributable and the
@@ -63,6 +63,9 @@ def main() -> None:
     if code not in (0, 3):
         sys.exit(code)
     code = run("extract.py", ["--input", args.input] + paths, "P1 harvest")
+    if code not in (0,):
+        sys.exit(code)
+    code = run("stages.py", paths, "P1b incremental state")
     if code not in (0,):
         sys.exit(code)
     code = run("build_queries.py", paths, "P2 draft plan")

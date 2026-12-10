@@ -33,6 +33,11 @@ Per-item names map the same way: `paper_title`→title, `publication_year`→yea
 When the contract declares item properties (JSON Schema `items.properties`), each
 candidate carries **exactly** those keys - no extras.
 
+A contract field named like `incremental`, `import_history`, `changes`, `deltas`
+or `audit` receives the compact arrival summary. Every other contract gets the
+same information in `incremental.json` instead - the allowed keys win, the audit
+trail does not get forced into them.
+
 ## When no contract is declared
 
 `emit.py` falls back to a documented default:
@@ -52,6 +57,8 @@ can see the schema was inferred rather than given.
 | `work/plan.json` | the facet plan, including the agent's own edits |
 | `work/facets.json` | facets, supplement pass, promoted papers |
 | `work/emit_check.json` | pass/fail of the emit self-checks |
+| `incremental.json` | per-record arrival history: `initial` / `added` / `duplicate` / `updated`, the fields that changed, the import each change came from, and the evidence used to order the imports |
+| `work/observations.jsonl` | the raw pre-merge rows every incremental claim is recomputed from |
 
 ## Honesty requirements
 

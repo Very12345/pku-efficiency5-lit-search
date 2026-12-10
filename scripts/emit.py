@@ -57,6 +57,9 @@ FIELD_HINTS = {
                 "narrative", "abstract", "overview", "comment", "discussion", "explanation"),
     "ranking_basis": ("ranking", "ranking_basis", "sort", "ordering", "method", "criteria",
                       "scoring", "screening_criteria", "selection_basis", "rubric"),
+    "incremental": ("incremental", "incremental_state", "import_state", "imports", "import_history",
+                    "changes", "delta", "deltas", "audit", "provenance_log", "arrival_status",
+                    "duplicates", "dedup_log"),
 }
 
 DEFAULT_TOP_K = 20
@@ -151,6 +154,57 @@ def contract_fields(probe: dict) -> tuple:
     return contract.get("fields") or [], kind or "unknown", None, True
 
 
+def field_is_free_form(probe: dict, field_name: str) -> bool:
+    """True when the contract leaves this field as a bare object (no sub-properties).
+
+    Injecting extra sub-keys into a field that declares its own shape would violate
+    the contract, so the audit summary only rides along when the shape is open.
+    """
+    raw = (probe.get("contract") or {}).get("raw")
+    if not isinstance(raw, dict):
+        return True
+    props = raw.get("properties")
+    if not isinstance(props, dict) or field_name not in props:
+        return True
+    spec = props.get(field_name)
+    if not isinstance(spec, dict):
+        return True
+    inner = spec.get("properties")
+    return not (isinstance(inner, dict) and inner)
+
+
+def load_incremental(work: str) -> dict | None:
+    path = os.path.join(work, "incremental.json")
+    if not os.path.isfile(path):
+        return None
+    try:
+        return C.read_json(path)
+    except Exception as exc:  # noqa: BLE001
+        C.eprint(f"WARN incremental.json unreadable: {exc}")
+        return None
+
+
+def incremental_brief(inc: dict) -> dict:
+    """The compact form that is safe to place inside a contract field."""
+    return {
+        "ordering_basis": inc.get("ordering_basis"),
+        "ordering_confidence": inc.get("ordering_confidence"),
+        "stage_count": inc.get("stage_count"),
+        "stages": [{"id": st.get("id"), "label": st.get("label"), "files": st.get("files")}
+                   for st in inc.get("stages", [])],
+        "counts": inc.get("record_status_counts", {}),
+        "stage_deltas": [{"stage": d.get("stage"), "added": len(d.get("added") or []),
+                          "duplicated": len(d.get("duplicated") or []),
+                          "updated": len(d.get("updated") or [])}
+                         for d in inc.get("stage_deltas", [])],
+        "records": [{"doi": r.get("doi"), "status": r.get("status"),
+                     "first_seen": r.get("first_seen"), "last_seen": r.get("last_seen"),
+                     "update_subtype": r.get("update_subtype"), "changes": r.get("changes")}
+                    for r in inc.get("records", []) if r.get("status") != "initial"],
+        "no_ordering_evidence": inc.get("no_ordering_evidence"),
+    }
+
+
 def load_upstream(work: str) -> dict:
     probe = C.read_json(os.path.join(work, "probe.json"))
     records = C.read_jsonl(os.path.join(work, "records.jsonl"))
@@ -160,7 +214,7 @@ def load_upstream(work: str) -> dict:
     return {"probe": probe, "records": records, "ranked": ranked, "facets": facets}
 
 
-def build_bags(data: dict, status: str, out_dir: str = "") -> dict:
+def build_bags(data: dict, status: str, out_dir: str = "", coverage_field: str | None = None) -> dict:
     probe, ranked, facets = data["probe"], data["ranked"], data["facets"]
     explicit_topk = (probe.get("constraints") or {}).get("top_k")
     top_k = explicit_topk or DEFAULT_TOP_K
@@ -270,6 +324,38 @@ def build_bags(data: dict, status: str, out_dir: str = "") -> dict:
                             "statement": f"{len(low)} candidate(s) carry no DOI; their identity rests on title and source file",
                             "items": low[:5]})
 
+    inc = data.get("incremental")
+    may_annotate_coverage = bool(coverage_field) and field_is_free_form(data["probe"], coverage_field)
+    if inc and may_annotate_coverage:
+        coverage["incremental_summary"] = {
+            "ordering_basis": inc.get("ordering_basis"),
+            "ordering_confidence": inc.get("ordering_confidence"),
+            "stage_count": inc.get("stage_count"),
+            "record_status_counts": inc.get("record_status_counts"),
+            "added_later": sum(len(d.get("added") or []) for d in (inc.get("stage_deltas") or [])[1:]),
+        }
+        if inc.get("no_ordering_evidence"):
+            omissions.append({
+                "kind": "ordering",
+                "statement": "the material carries no declared imports, stage-like file names or snapshot timestamps, so the run does not claim an arrival order",
+                "impact": "new / duplicate / updated status is reported per record but cannot be attributed to an import round",
+            })
+        if (inc.get("record_status_counts") or {}).get("updated"):
+            coverage["incremental_summary"]["updated_records"] = [
+                {"doi": r.get("doi"), "subtype": r.get("update_subtype"),
+                 "changes": [c.get("field") for c in (r.get("changes") or [])]}
+                for r in inc.get("records", []) if r.get("status") == "updated"][:20]
+
+    supplement = (facets or {}).get("supplement") or {}
+    if supplement.get("triggered") and may_annotate_coverage:
+        coverage["supplementary_pass"] = {
+            "terms_mined": supplement.get("terms"),
+            "promoted": supplement.get("promoted"),
+            "gap_resolution": supplement.get("gap_resolution"),
+            "resolved_any": supplement.get("resolved_any"),
+            "improved_any": supplement.get("improved_any"),
+        }
+
     summary = (f"{len(candidates)} candidate paper(s) ranked by facet coverage over "
                f"{len(data['records'])} harvested record(s). Core papers cover the research object "
                f"and at least one of method/condition; background papers cover only part of it.")
@@ -285,6 +371,7 @@ def build_bags(data: dict, status: str, out_dir: str = "") -> dict:
         "plan_found_at": plan_found_at,
         "omissions": omissions,
         "uncertainty": uncertainty,
+        "incremental": incremental_brief(inc) if inc else None,
         "evidence": [{"file": f.get("file"), "locator": p.get("locator"), "sha256": p.get("sha256")}
                      for c in candidates for f in c.get("evidence", []) for p in [f]][:200],
         "summary": summary,
@@ -363,9 +450,11 @@ def main() -> None:
     if args.include_background:
         for rec in data["ranked"]:
             rec["tier"] = rec.get("tier") or "background"
-    bags = build_bags(data, status, os.path.dirname(os.path.abspath(args.out)))
+    data["incremental"] = load_incremental(work)
 
     fields, kind, item_props, had_contract = contract_fields(data["probe"])
+    coverage_field = next((name for name in fields if canonical_field(name) == "coverage"), None)
+    bags = build_bags(data, status, os.path.dirname(os.path.abspath(args.out)), coverage_field)
     if had_contract and not fields:
         # a contract that yields no usable key names cannot be followed blindly
         C.eprint("WARN contract declared but no usable field names found; using the documented default schema")
@@ -406,6 +495,12 @@ def main() -> None:
         "query_plan": bags["queries"],
         "query_plan_source": bags.get("plan_found_at"),
     })
+    # the incremental history is audit material: it goes next to the result as its own
+    # document, never smuggled into result.json beyond what the contract allows
+    inc = data.get("incremental")
+    if inc:
+        C.write_json(os.path.join(out_dir, "incremental.json"), inc)
+
     C.write_json(os.path.join(work, "contract_resolution.json"), {
         "present": had_contract, "kind": kind, "fields": fields,
         "item_fields": item_props, "resolution": resolution,

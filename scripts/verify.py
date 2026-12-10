@@ -67,6 +67,57 @@ def row_title(row: dict) -> str:
     return ""
 
 
+def verify_incremental(work: str) -> dict | None:
+    """Re-derive the incremental claims from the raw observations and compare."""
+    obs_path = os.path.join(work, "observations.jsonl")
+    inc_path = os.path.join(work, "incremental.json")
+    if not (os.path.isfile(obs_path) and os.path.isfile(inc_path)):
+        return None
+    observations = C.read_jsonl(obs_path)
+    inc = C.read_json(inc_path)
+    stage_order = [st["id"] for st in inc.get("stages", [])]
+    stage_of = {}
+    for st in inc.get("stages", []):
+        for rel in st.get("files") or []:
+            stage_of[rel] = st["id"]
+
+    by_key, problems = {}, []
+    for obs in observations:
+        by_key.setdefault(obs["key"], []).append(obs)
+
+    for rec in inc.get("records", []):
+        group = by_key.get(rec["key"])
+        if not group:
+            problems.append(f"{rec.get('doi') or rec['key']}: reported record has no observation")
+            continue
+        stages = sorted({stage_of.get(o["file"]) for o in group if stage_of.get(o["file"])},
+                        key=lambda sid: stage_order.index(sid) if sid in stage_order else 0)
+        status = rec.get("status")
+        if status == "added" and stages and stages[0] == (stage_order[0] if stage_order else None):
+            problems.append(f"{rec.get('doi')}: reported as added but first appears in the first import")
+        if status == "duplicate":
+            hashes = {o["content_hash"] for o in group}
+            if len(hashes) > 1:
+                problems.append(f"{rec.get('doi')}: reported as duplicate but the records differ")
+        if status == "updated":
+            if not rec.get("changes"):
+                problems.append(f"{rec.get('doi')}: reported as updated with no field change")
+            else:
+                for change in rec["changes"]:
+                    field = change.get("field")
+                    values = [o["fields"].get(field) for o in group]
+                    if C.norm_text(str(values[0])) == C.norm_text(str(values[-1])) and field not in ("abstract_chars",):
+                        problems.append(f"{rec.get('doi')}: change in {field} is not supported by the observations")
+
+    return {
+        "records_checked": len(inc.get("records", [])),
+        "observations": len(observations),
+        "ordering_basis": inc.get("ordering_basis"),
+        "problems": problems,
+        "failed": len(problems),
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(
         description="Verify that every returned candidate traces back to the input material.",
@@ -74,6 +125,8 @@ def main() -> None:
     )
     ap.add_argument("--result", default="/app/output/result.json")
     ap.add_argument("--input", default="/input")
+    ap.add_argument("--work", default="/app/work",
+                    help="work directory; enables re-deriving the incremental claims")
     ap.add_argument("--json", action="store_true", help="print the full report as JSON")
     args = ap.parse_args()
 
@@ -142,7 +195,12 @@ def main() -> None:
             "notes": prov_notes if prov_notes else ([] if match else ["no record with this DOI or title exists in the input files"]),
         })
 
+    incremental_checks = verify_incremental(args.work)
+    if incremental_checks and incremental_checks.get("failed"):
+        failures += incremental_checks["failed"]
+
     report = {
+        "incremental": incremental_checks,
         "result": os.path.abspath(args.result),
         "input": os.path.abspath(input_dir),
         "files_scanned": per_file,

@@ -103,6 +103,36 @@ duplicate groups and unreadable files.
 `unique_records=0` is a valid outcome. Run P2/P3 anyway and let P4 record the
 empty result.
 
+### P1b - incremental import state
+
+```bash
+python3 scripts/stages.py
+```
+
+Material often arrives in more than one import: an earlier snapshot, then a later
+one that repeats some records, adds others and updates a few. Merging everything
+into one corpus throws that history away.
+
+This stage rebuilds it from `work/observations.jsonl` (one row per record per
+file, written before merging) and reports, per record: `initial`, `added`,
+`duplicate`, or `updated` - plus which fields changed, in which import, and
+whether the change is a key bibliographic field or just source variance.
+
+**Ordering is only claimed when there is evidence for it**, and the evidence is
+reported with its strength:
+
+| `ordering_basis` | Confidence | Source |
+|---|---|---|
+| `declared:imports` | high | the case file names its own imports |
+| `filename` | medium | dates or sequence numbers in file names |
+| `embedded-date` | medium | a retrieval timestamp inside the snapshot |
+| `none` | none | nothing to order by |
+
+With `none` the run reports a single import and says so; it does **not** guess an
+order from file modification times (a copy or a checkout reorders them). If you
+have a reason to accept that risk, `--allow-mtime` makes it explicit and labels the
+result as weak.
+
 ### P2 - draft the query plan, then refine it (your main job)
 
 ```bash
@@ -175,8 +205,14 @@ if the tail is background. When it declares no `top_k`, background rows are left
 out of the answer list (they stay in `candidates_full.json`) and at most 20 rows
 are returned. Pass `--include-background` to override the second behaviour.
 
-Also written next to the result: `candidates_full.json` and `evidence.json`
-(coverage, omissions, uncertainty, ranking basis, query plan).
+Also written next to the result: `candidates_full.json`, `evidence.json`
+(coverage, omissions, uncertainty, ranking basis, query plan) and - when the
+material has imports - `incremental.json` (the full per-record arrival history,
+recomputable from `work/observations.jsonl`).
+
+If the case's contract has a field for it (`incremental`, `import_history`,
+`changes`, `audit`...), a compact form goes there too; otherwise it stays in the
+separate file rather than being forced into a key the contract does not allow.
 
 Then prove it traces back:
 
@@ -206,6 +242,8 @@ table.
 | Paper matches the topic but not the method | Leave it `background`. Topical similarity is not relevance |
 | Facet coverage thin for one facet | Say which facet and what it implies for coverage; do not drop the facet to look complete |
 | Contract field you cannot resolve | Leave `null`, record it, report it |
+| Two imports disagree on a field | Report it as a change with both values and the import it came from; never silently keep one |
+| No import order is discoverable | Say so. A single-import result is honest; an invented order is not |
 
 ## When to delegate to subagents
 
