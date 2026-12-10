@@ -26,9 +26,6 @@ MAX_FILES = 50
 MAX_FILE_BYTES = 500 * 1024
 MAX_TOTAL_BYTES = 2 * 1024 * 1024
 SKIP_DIRS = {".git", "__pycache__", ".venv", "venv"}
-# a git worktree keeps a .git *file* next to a normal .git directory; neither is a
-# skill resource, and the platform skips both
-SKIP_NAMES = {".git"}
 
 
 def main() -> None:
@@ -48,8 +45,6 @@ def main() -> None:
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for name in sorted(filenames):
-            if name in SKIP_NAMES:
-                continue
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, root).replace(os.sep, "/")
             if os.path.islink(full):

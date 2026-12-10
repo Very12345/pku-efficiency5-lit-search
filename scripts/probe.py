@@ -144,14 +144,11 @@ def stage_evidence(case, files, input_dir):
     found = []
     if isinstance(case, dict):
         for key in STAGE_KEYS:
-            value = case.get(key)
-            # a declaration only describes stages when it actually lists more than one
-            count = len(value) if isinstance(value, (list, dict)) else 0
-            if count >= 2:
+            if isinstance(case.get(key), (list, dict)) and case[key]:
                 found.append(f"declared:{key}")
                 break
     named = [f["path"] for f in files if STAGE_NAME.search(os.path.basename(f["path"]))]
-    if len(named) >= 2:
+    if named:
         found.append(f"filename:{len(named)} files")
     embedded = 0
     for entry in files:
@@ -168,8 +165,7 @@ def stage_evidence(case, files, input_dir):
                     for k in ("retrieved", "retrieved_at", "snapshot_date", "import_date", "as_of")):
                 embedded += 1
                 break
-    # one file carrying a retrieval date is a single snapshot, not an import history
-    if embedded >= 2:
+    if embedded:
         found.append(f"embedded-date:{embedded} files")
     return {"present": bool(found), "evidence": found}
 

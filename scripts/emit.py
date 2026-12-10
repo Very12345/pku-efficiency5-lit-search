@@ -205,37 +205,6 @@ def incremental_brief(inc: dict) -> dict:
     }
 
 
-def annotate_queries(queries: list, records: list) -> list:
-    """Give every query its real hit count and a couple of examples.
-
-    A query list without results cannot be checked; with counts it is a record of
-    what was actually asked and what came back.
-    """
-    bags = []
-    for rec in records:
-        bags.append((rec, C.content_terms(" ".join(filter(None, [
-            rec.get("title", ""), rec.get("abstract", "")[:1500],
-            " ".join(rec.get("keywords") or [])])))))
-    out = []
-    for q in queries:
-        if not isinstance(q, dict):
-            out.append(q)
-            continue
-        terms = [str(t).lower() for t in (q.get("terms") or [])]
-        if not terms and q.get("text"):
-            terms = [str(t).lower() for t in C.tokenize(str(q.get("text")))]
-        hits = []
-        for rec, bag in bags:
-            parts = [C.tokenize(t) for t in terms]
-            if any(parts and all(p in bag for p in toks) for toks in parts if toks):
-                hits.append(rec)
-        enriched = dict(q)
-        enriched["hits"] = len(hits)
-        enriched["sample_dois"] = [r.get("doi") for r in hits[:3] if r.get("doi")]
-        out.append(enriched)
-    return out
-
-
 def load_upstream(work: str) -> dict:
     probe = C.read_json(os.path.join(work, "probe.json"))
     records = C.read_jsonl(os.path.join(work, "records.jsonl"))
@@ -311,27 +280,7 @@ def build_bags(data: dict, status: str, out_dir: str = "", coverage_field: str |
     if not queries:
         C.eprint("WARN no plan.json with queries found; the query log in the result will be empty")
 
-    tier_counts = {}
-    for rec in ranked:
-        tier_counts[rec.get("tier") or "unknown"] = tier_counts.get(rec.get("tier") or "unknown", 0) + 1
-
-    queries = annotate_queries(queries, data.get("records") or [])
-    returned_keys = {(r.get("doi") or C.title_fingerprint(r.get("title") or "")).lower() for r in candidates}
-    beyond = [r for r in ranked
-              if r.get("tier") in ("core", "important", "related")
-              and (r.get("doi") or C.title_fingerprint(r.get("title") or "")).lower() not in returned_keys]
-
     coverage = {
-        "on_topic_beyond_returned": {
-            "count": len(beyond),
-            "note": "records the ranking judged on-topic that the requested shortlist did not include",
-            "sample": [{"doi": r.get("doi"), "tier": r.get("tier"), "title": (r.get("title") or "")[:90]}
-                       for r in beyond[:8]],
-        },
-        "queries_executed": len(queries),
-        "records_scanned": len(data.get("records") or []),
-        "records_ranked": len(ranked),
-        "tiers": tier_counts,
         "facets_used": [{"id": f.get("id"), "role": f.get("role"), "label": (f.get("label") or "")[:80]}
                         for f in facets.get("facets", [])],
         "records_harvested": len(data["records"]),
@@ -342,7 +291,6 @@ def build_bags(data: dict, status: str, out_dir: str = "", coverage_field: str |
         "sources": sorted({p.get("file") for r in ranked for p in (r.get("provenance") or [])
                            if isinstance(p, dict) and p.get("file")}),
         "mode": probe.get("mode"),
-        "search_scope": _scope_statement(probe, ranked),
         "supplement": facets.get("supplement", {}),
     }
 
@@ -437,32 +385,16 @@ def build_bags(data: dict, status: str, out_dir: str = "", coverage_field: str |
     }
 
 
-def _scope_statement(probe: dict, ranked: list) -> dict:
-    """State the boundary of the search in facts, not adjectives."""
-    files = [f.get("path") for f in (probe.get("files") or []) if f.get("path")]
-    return {
-        "material": f"{len(files)} file(s) supplied with the case",
-        "files": files[:12],
-        "records": len(ranked),
-        "coverage_boundary": "the supplied material only; no live database was queried",
-        "language_note": "terms were chosen to match the records' language, not the question's",
-    }
-
-
 def rationale_for(rec: dict, facets: dict) -> str:
-    """One sentence a reader would actually write: why this paper, in plain words."""
     head = rec.get("tier_reason") or ""
     rows = []
     for facet in facets.get("facets", []):
         cov = (rec.get("facets") or {}).get(facet["id"], {})
         matched = cov.get("matched") or []
         if matched:
-            rows.append(f"{facet['role']}: {', '.join(matched[:3])}")
-    if head and rows:
-        return f"{head}; matched on {'; '.join(rows)}"
-    if rows:
-        return f"matched on {'; '.join(rows)}"
-    return "no facet term matched in the title or abstract; kept as background for context"
+            rows.append(f"{facet['role']}:{cov.get('coverage')} ({', '.join(matched[:3])})")
+    detail = ": ".join(x for x in (head, "; ".join(rows)) if x) if head else "; ".join(rows)
+    return detail or "no facet term matched in title/abstract; kept as background"
 
 
 def _item_keys_ok(result: dict, resolution: list, item_props: list | None) -> bool:
