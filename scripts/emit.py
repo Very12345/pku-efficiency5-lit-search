@@ -439,30 +439,19 @@ def _scope_statement(probe: dict, ranked: list) -> dict:
 
 
 def rationale_for(rec: dict, facets: dict) -> str:
-    """Say why a paper is here, with the terms that decided it and where it came from.
-
-    A reviewer should not have to trust the sentence: the facet coverage is the
-    number that ordered the list, and the locator is the place to re-read it.
-    """
+    """One sentence a reader would actually write: why this paper, in plain words."""
     head = rec.get("tier_reason") or ""
     rows = []
     for facet in facets.get("facets", []):
         cov = (rec.get("facets") or {}).get(facet["id"], {})
         matched = cov.get("matched") or []
         if matched:
-            rows.append(f"{facet['role']} {cov.get('coverage')} [{', '.join(matched[:3])}]")
-    detail = ": ".join(x for x in (head, "; ".join(rows)) if x) if head else "; ".join(rows)
-    if not detail:
-        detail = "no facet term matched in title/abstract; kept as background"
-    prov = [p for p in (rec.get("provenance") or []) if isinstance(p, dict) and p.get("file")]
-    if prov:
-        first = prov[0]
-        detail += f" | source: {first.get('file')}#{first.get('locator') or '-'}"
-    if rec.get("metadata_confidence") and rec.get("metadata_confidence") != "high":
-        detail += f" | metadata: {rec.get('metadata_confidence')}"
-    if rec.get("doi_status") == "missing_but_sourced":
-        detail += " | no DOI in the source; identity rests on title and file"
-    return detail
+            rows.append(f"{facet['role']}: {', '.join(matched[:3])}")
+    if head and rows:
+        return f"{head}; matched on {'; '.join(rows)}"
+    if rows:
+        return f"matched on {'; '.join(rows)}"
+    return "no facet term matched in the title or abstract; kept as background for context"
 
 
 def _item_keys_ok(result: dict, resolution: list, item_props: list | None) -> bool:
