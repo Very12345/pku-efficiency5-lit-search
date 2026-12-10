@@ -130,6 +130,46 @@ def parse_constraints(case, raw_constraints):
     return found
 
 
+STAGE_KEYS = ("imports", "incremental_imports", "incremental_import_state", "import_state",
+              "stages", "batches", "rounds", "snapshots", "waves", "ingestions")
+STAGE_NAME = re.compile(r"(20\d{2})[-_.]?\d{2}[-_.]?\d{2}|(?:round|batch|import|stage|snapshot|wave|part)[-_.]?\d{1,3}", re.I)
+
+
+def stage_evidence(case, files, input_dir):
+    """Decide, cheaply, whether this input has any real import history to rebuild.
+
+    The incremental stage must not run - and must not cost a tool call - on a case
+    that arrived as a single snapshot.
+    """
+    found = []
+    if isinstance(case, dict):
+        for key in STAGE_KEYS:
+            if isinstance(case.get(key), (list, dict)) and case[key]:
+                found.append(f"declared:{key}")
+                break
+    named = [f["path"] for f in files if STAGE_NAME.search(os.path.basename(f["path"]))]
+    if named:
+        found.append(f"filename:{len(named)} files")
+    embedded = 0
+    for entry in files:
+        if entry["ext"] != ".json":
+            continue
+        try:
+            doc = C.read_json(os.path.join(input_dir, entry["path"].replace("/", os.sep)))
+        except Exception:  # noqa: BLE001
+            continue
+        for holder in (doc, doc.get("provenance") if isinstance(doc, dict) else None,
+                       doc.get("meta") if isinstance(doc, dict) else None):
+            if isinstance(holder, dict) and any(
+                    isinstance(holder.get(k), str) and re.search(r"20\d{2}", str(holder.get(k)))
+                    for k in ("retrieved", "retrieved_at", "snapshot_date", "import_date", "as_of")):
+                embedded += 1
+                break
+    if embedded:
+        found.append(f"embedded-date:{embedded} files")
+    return {"present": bool(found), "evidence": found}
+
+
 def contract_shape(contract):
     """Describe the declared contract without interpreting its semantics."""
     if contract is None:
@@ -264,6 +304,7 @@ def main() -> None:
             "declared_materials": material_count,
         },
         "record_like_paths": record_like,
+        "stage_evidence": stage_evidence(case, files, input_dir),
         "mode": mode,
         "network_policy": "disabled-by-default",
         "notes": notes,
@@ -287,6 +328,7 @@ def main() -> None:
         "case_id": probe["case_id"],
         "question_chars": len(question or ""),
         "contract_present": contract["present"],
+        "stage_evidence": probe["stage_evidence"],
         "contract_fields": contract["fields"][:40],
         "counts": probe["counts"],
         "readable_files": [f["path"] for f in readable][:40],

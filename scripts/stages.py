@@ -278,6 +278,15 @@ def main() -> None:
             except Exception:  # noqa: BLE001
                 case = {}
 
+    evidence = (probe.get("stage_evidence") or {})
+    if not evidence.get("present"):
+        # no declared imports, no dated file names, no snapshot timestamps: there is no
+        # import history to rebuild, so the stage does nothing and leaves no artefact
+        C.banner("stages", "OK", {"loaded": "no"}, "single snapshot; incremental stage skipped")
+        C.emit({"ok": True, "loaded": False, "reason": "no stage evidence in the input",
+                "note": "the incremental stage is only loaded when the material shows imports"})
+        return
+
     files = sorted({o["file"] for o in observations}) or list(probe.get("readable_files") or [])
     stages, basis, confidence, notes = build_stages(
         probe.get("input_dir", args.input), files, case, allow_mtime=args.allow_mtime)

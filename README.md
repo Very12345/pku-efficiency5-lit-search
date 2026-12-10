@@ -195,9 +195,8 @@ cat <work>/coverage_extract.json                             # 每个文件的�
 | 夹具 | 材料 | 记录数 | 结果 |
 |---|---|---|---|
 | example-01 | 1 份合成存档响应（含 1 条方法不符陷阱） | 3 | 陷阱判为 background，并写明"matches the research object but not the method" |
-| example-02-real | 5 条**真实** Crossref 题录（英文文献/英文问题） | 5 | 3 core / 1 related / 1 background，字段全部来自材料 |
 | case-a | 2 份 Crossref 真实响应 + 1 份落地页导出 + 版本 CSV | 14 | 无 DOI 记录保留；预印本与期刊版合并并保留年份/期刊冲突 |
-| example-03-degraded | 仅 case.json + 1 个损坏 JSON + 说明文本 | 0 | `status: partial`，`known_gaps` 三条，五个阶段全部退出码 0 |
+| 异常样例（工作区保留，未随包发布） | 仅 case.json + 1 个损坏 JSON + 说明文本 | 0 | `status: partial`，`known_gaps` 三条，各阶段退出码 0 |
 
 ### 8.2 与基线的对照
 
