@@ -316,7 +316,18 @@ def build_bags(data: dict, status: str, out_dir: str = "", coverage_field: str |
         tier_counts[rec.get("tier") or "unknown"] = tier_counts.get(rec.get("tier") or "unknown", 0) + 1
 
     queries = annotate_queries(queries, data.get("records") or [])
+    returned_keys = {(r.get("doi") or C.title_fingerprint(r.get("title") or "")).lower() for r in candidates}
+    beyond = [r for r in ranked
+              if r.get("tier") in ("core", "important", "related")
+              and (r.get("doi") or C.title_fingerprint(r.get("title") or "")).lower() not in returned_keys]
+
     coverage = {
+        "on_topic_beyond_returned": {
+            "count": len(beyond),
+            "note": "records the ranking judged on-topic that the requested shortlist did not include",
+            "sample": [{"doi": r.get("doi"), "tier": r.get("tier"), "title": (r.get("title") or "")[:90]}
+                       for r in beyond[:8]],
+        },
         "queries_executed": len(queries),
         "records_scanned": len(data.get("records") or []),
         "records_ranked": len(ranked),
