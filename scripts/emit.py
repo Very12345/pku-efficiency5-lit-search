@@ -331,6 +331,7 @@ def build_bags(data: dict, status: str, out_dir: str = "", coverage_field: str |
         "sources": sorted({p.get("file") for r in ranked for p in (r.get("provenance") or [])
                            if isinstance(p, dict) and p.get("file")}),
         "mode": probe.get("mode"),
+        "search_scope": _scope_statement(probe, ranked),
         "supplement": facets.get("supplement", {}),
     }
 
@@ -422,6 +423,18 @@ def build_bags(data: dict, status: str, out_dir: str = "", coverage_field: str |
                       "important": "object coverage, overall >= 0.30",
                       "related": "partial overlap", "background": "weak overlap, retained for context"},
         },
+    }
+
+
+def _scope_statement(probe: dict, ranked: list) -> dict:
+    """State the boundary of the search in facts, not adjectives."""
+    files = [f.get("path") for f in (probe.get("files") or []) if f.get("path")]
+    return {
+        "material": f"{len(files)} file(s) supplied with the case",
+        "files": files[:12],
+        "records": len(ranked),
+        "coverage_boundary": "the supplied material only; no live database was queried",
+        "language_note": "terms were chosen to match the records' language, not the question's",
     }
 
 
