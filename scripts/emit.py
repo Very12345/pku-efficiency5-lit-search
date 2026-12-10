@@ -280,7 +280,15 @@ def build_bags(data: dict, status: str, out_dir: str = "", coverage_field: str |
     if not queries:
         C.eprint("WARN no plan.json with queries found; the query log in the result will be empty")
 
+    tier_counts = {}
+    for rec in ranked:
+        tier_counts[rec.get("tier") or "unknown"] = tier_counts.get(rec.get("tier") or "unknown", 0) + 1
+
     coverage = {
+        "queries_executed": len([q for q in queries if q.get("executed") is not False]) if queries else 0,
+        "records_scanned": len(data.get("records") or []),
+        "records_ranked": len(ranked),
+        "tiers": tier_counts,
         "facets_used": [{"id": f.get("id"), "role": f.get("role"), "label": (f.get("label") or "")[:80]}
                         for f in facets.get("facets", [])],
         "records_harvested": len(data["records"]),
@@ -386,15 +394,30 @@ def build_bags(data: dict, status: str, out_dir: str = "", coverage_field: str |
 
 
 def rationale_for(rec: dict, facets: dict) -> str:
+    """Say why a paper is here, with the terms that decided it and where it came from.
+
+    A reviewer should not have to trust the sentence: the facet coverage is the
+    number that ordered the list, and the locator is the place to re-read it.
+    """
     head = rec.get("tier_reason") or ""
     rows = []
     for facet in facets.get("facets", []):
         cov = (rec.get("facets") or {}).get(facet["id"], {})
         matched = cov.get("matched") or []
         if matched:
-            rows.append(f"{facet['role']}:{cov.get('coverage')} ({', '.join(matched[:3])})")
+            rows.append(f"{facet['role']} {cov.get('coverage')} [{', '.join(matched[:3])}]")
     detail = ": ".join(x for x in (head, "; ".join(rows)) if x) if head else "; ".join(rows)
-    return detail or "no facet term matched in title/abstract; kept as background"
+    if not detail:
+        detail = "no facet term matched in title/abstract; kept as background"
+    prov = [p for p in (rec.get("provenance") or []) if isinstance(p, dict) and p.get("file")]
+    if prov:
+        first = prov[0]
+        detail += f" | source: {first.get('file')}#{first.get('locator') or '-'}"
+    if rec.get("metadata_confidence") and rec.get("metadata_confidence") != "high":
+        detail += f" | metadata: {rec.get('metadata_confidence')}"
+    if rec.get("doi_status") == "missing_but_sourced":
+        detail += " | no DOI in the source; identity rests on title and file"
+    return detail
 
 
 def _item_keys_ok(result: dict, resolution: list, item_props: list | None) -> bool:
